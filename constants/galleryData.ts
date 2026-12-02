@@ -15,6 +15,13 @@ export type GalleryItem = {
   } | null;
 };
 
+const galleryImages = [
+  "/hero/heroImage1.png",
+  "/hero/heroImage2.png",
+  "/hero/heroImage3.png",
+  "/section/sectionImage2.png",
+];
+
 export const galleryItems: GalleryItem[] = [
   { id: "wedding-spread", title: "Wedding spread", shape: "tall" },
   { id: "jollof-table", title: "Jollof table", shape: "wide" },
@@ -34,4 +41,12 @@ export const galleryItems: GalleryItem[] = [
   { id: "outdoor-catering", title: "Outdoor catering", shape: "tall" },
   { id: "premium-bowls", title: "Premium bowls", shape: "square" },
   { id: "party-packs", title: "Party packs", shape: "wide" },
-];
+].map((item, index) => ({
+  ...item,
+  media: {
+    id: item.id + "-image",
+    url: galleryImages[index % galleryImages.length],
+    alt: item.title,
+    type: "image",
+  },
+}));

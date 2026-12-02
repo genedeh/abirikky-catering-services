@@ -65,6 +65,7 @@ export function MenuSection() {
   return (
     <section
       id="menu"
+      data-nav-theme="gold"
       className="relative isolate w-full overflow-hidden bg-gold-500 py-24 sm:py-28 lg:py-32"
     >
       <div className="pointer-events-none absolute left-5 top-5 select-none font-display text-[7rem] font-bold leading-none text-white/10 [writing-mode:vertical-rl] sm:text-[9rem] lg:left-16 lg:text-[11rem]">

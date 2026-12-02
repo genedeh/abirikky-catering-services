@@ -4,8 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { queryKeys } from "@/constants/queryKeys";
-import { getBlogComments } from "@/services/blogCommentsService";
-import { toBlogComment } from "@/types/cms";
+import { getLocalBlogComments } from "@/services/localCommentsService";
 import {
   readBlogCommentUserName,
   type BlogCommentReaction,
@@ -27,8 +26,8 @@ function countComments(comments: BlogComment[]): number {
   );
 }
 
-export function useBlogComments(postId?: string | null) {
-  const resolvedPostId = postId ?? "";
+export function useBlogComments(postSlug?: string | null) {
+  const resolvedPostSlug = postSlug ?? "";
   const [userName, setUserName] = useState(() => readBlogCommentUserName());
   const [expandedReplies, setExpandedReplies] = useState<Record<string, number>>(
     {},
@@ -37,13 +36,12 @@ export function useBlogComments(postId?: string | null) {
     {},
   );
   const commentsQuery = useQuery({
-    enabled: Boolean(postId),
-    queryKey: queryKeys.blog.comments(resolvedPostId),
-    queryFn: () => getBlogComments(resolvedPostId),
-    select: (data) => data.items.map(toBlogComment),
+    enabled: Boolean(postSlug),
+    queryKey: queryKeys.blog.comments(resolvedPostSlug),
+    queryFn: () => getLocalBlogComments(resolvedPostSlug),
   });
-  const createCommentMutation = useCreateBlogCommentMutation(resolvedPostId);
-  const reactionMutation = useReactToBlogCommentMutation(resolvedPostId);
+  const createCommentMutation = useCreateBlogCommentMutation(resolvedPostSlug);
+  const reactionMutation = useReactToBlogCommentMutation(resolvedPostSlug);
 
   const comments = useMemo(() => commentsQuery.data ?? [], [commentsQuery.data]);
   const totalCommentCount = useMemo(() => countComments(comments), [comments]);
@@ -63,7 +61,7 @@ export function useBlogComments(postId?: string | null) {
     (body: string, author: string) => {
       const trimmedBody = body.trim();
 
-      if (!trimmedBody || !resolvedPostId) {
+      if (!trimmedBody || !resolvedPostSlug) {
         return;
       }
 
@@ -73,14 +71,14 @@ export function useBlogComments(postId?: string | null) {
         commentText: trimmedBody,
       });
     },
-    [createCommentMutation, resolvedPostId],
+    [createCommentMutation, resolvedPostSlug],
   );
 
   const addReply = useCallback(
     (commentId: string, body: string, author: string) => {
       const trimmedBody = body.trim();
 
-      if (!trimmedBody || !resolvedPostId) {
+      if (!trimmedBody || !resolvedPostSlug) {
         return;
       }
 
@@ -96,31 +94,38 @@ export function useBlogComments(postId?: string | null) {
           (currentCounts[commentId] ?? DEFAULT_VISIBLE_REPLY_COUNT) + 1,
       }));
     },
-    [createCommentMutation, resolvedPostId],
+    [createCommentMutation, resolvedPostSlug],
   );
 
   const toggleReaction = useCallback(
     (commentId: string, reaction: BlogCommentReaction) => {
-      if (!resolvedPostId) {
+      if (!resolvedPostSlug) {
         return;
       }
 
+      const previousReaction = reactions[commentId];
+      const nextReaction =
+        previousReaction === reaction ? undefined : reaction;
+
       setReactions((currentReactions) => {
-        const currentReaction = currentReactions[commentId];
         const nextReactions = { ...currentReactions };
 
-        if (currentReaction === reaction) {
-          delete nextReactions[commentId];
+        if (nextReaction) {
+          nextReactions[commentId] = nextReaction;
         } else {
-          nextReactions[commentId] = reaction;
+          delete nextReactions[commentId];
         }
 
         return nextReactions;
       });
 
-      reactionMutation.mutate({ commentId, reactionType: reaction });
+      reactionMutation.mutate({
+        commentId,
+        previousReaction,
+        reactionType: nextReaction,
+      });
     },
-    [reactionMutation, resolvedPostId],
+    [reactionMutation, reactions, resolvedPostSlug],
   );
 
   const expandMoreReplies = useCallback((commentId: string, replyCount: number) => {

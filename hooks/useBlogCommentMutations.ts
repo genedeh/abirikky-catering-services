@@ -3,53 +3,54 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { queryKeys } from "@/constants/queryKeys";
+import type { BlogComment } from "@/constants/blogCommentsData";
 import {
-  createBlogComment,
-  reactToBlogComment,
-} from "@/services/blogCommentsService";
-import type {
-  CmsBlogComment,
-  CommentReactionInput,
-  CreateCommentInput,
-} from "@/types/cms";
+  createLocalBlogComment,
+  type CreateCommentInput,
+  updateLocalCommentReaction,
+} from "@/services/localCommentsService";
+import type { BlogCommentReaction } from "@/utils/blogCommentStorage";
 
-type CommentsCache = {
-  items: CmsBlogComment[];
+type ReactionInput = {
+  commentId: string;
+  previousReaction?: BlogCommentReaction;
+  reactionType?: BlogCommentReaction;
 };
 
-export function useCreateBlogCommentMutation(postId: string) {
+export function useCreateBlogCommentMutation(postSlug: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: CreateCommentInput) => createBlogComment(postId, input),
+    mutationFn: (input: CreateCommentInput) =>
+      createLocalBlogComment(postSlug, input),
     onMutate: async (input) => {
-      const queryKey = queryKeys.blog.comments(postId);
+      const queryKey = queryKeys.blog.comments(postSlug);
 
       await queryClient.cancelQueries({ queryKey });
 
-      const previousComments =
-        queryClient.getQueryData<CommentsCache>(queryKey);
-      const optimisticComment: CmsBlogComment = {
-        id: `optimistic-${Date.now()}`,
-        blogPostId: postId,
+      const previousComments = queryClient.getQueryData<BlogComment[]>(queryKey);
+      const optimisticComment: BlogComment = {
+        id: "optimistic-" + Date.now(),
+        postSlug,
+        blogPostId: postSlug,
         parentCommentId: input.parentCommentId,
-        commenterName: input.commenterName,
-        commentText: input.commentText,
-        status: "pending",
-        likesCount: 0,
-        dislikesCount: 0,
-        createdAt: new Date().toISOString(),
+        author: input.commenterName,
+        body: input.commentText,
+        createdAtLabel: "just now",
+        likes: 0,
+        dislikes: 0,
         replies: [],
-        isOptimistic: true,
+        status: "pending",
+        isUserComment: true,
       };
 
-      queryClient.setQueryData<CommentsCache>(queryKey, (current) => ({
-        items: addOptimisticComment(
-          current?.items ?? [],
+      queryClient.setQueryData<BlogComment[]>(queryKey, (current) =>
+        addOptimisticComment(
+          current ?? [],
           optimisticComment,
           input.parentCommentId,
         ),
-      }));
+      );
 
       return { previousComments, queryKey };
     },
@@ -66,28 +67,37 @@ export function useCreateBlogCommentMutation(postId: string) {
   });
 }
 
-export function useReactToBlogCommentMutation(postId: string) {
+export function useReactToBlogCommentMutation(postSlug: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: ({
       commentId,
+      previousReaction,
       reactionType,
-    }: {
-      commentId: string;
-      reactionType: CommentReactionInput["reactionType"];
-    }) => reactToBlogComment(commentId, { reactionType }),
-    onMutate: async ({ commentId, reactionType }) => {
-      const queryKey = queryKeys.blog.comments(postId);
+    }: ReactionInput) => {
+      updateLocalCommentReaction(
+        postSlug,
+        commentId,
+        previousReaction,
+        reactionType,
+      );
+    },
+    onMutate: async ({ commentId, previousReaction, reactionType }) => {
+      const queryKey = queryKeys.blog.comments(postSlug);
 
       await queryClient.cancelQueries({ queryKey });
 
-      const previousComments =
-        queryClient.getQueryData<CommentsCache>(queryKey);
+      const previousComments = queryClient.getQueryData<BlogComment[]>(queryKey);
 
-      queryClient.setQueryData<CommentsCache>(queryKey, (current) => ({
-        items: updateCommentReaction(current?.items ?? [], commentId, reactionType),
-      }));
+      queryClient.setQueryData<BlogComment[]>(queryKey, (current) =>
+        updateCommentReaction(
+          current ?? [],
+          commentId,
+          previousReaction,
+          reactionType,
+        ),
+      );
 
       return { previousComments, queryKey };
     },
@@ -105,54 +115,100 @@ export function useReactToBlogCommentMutation(postId: string) {
 }
 
 function addOptimisticComment(
-  comments: CmsBlogComment[],
-  comment: CmsBlogComment,
+  comments: BlogComment[],
+  comment: BlogComment,
   parentCommentId: string | null,
-): CmsBlogComment[] {
+): BlogComment[] {
   if (!parentCommentId) {
     return [comment, ...comments];
   }
 
-  return comments.map((currentComment) => {
+  let inserted = false;
+  const nextComments = comments.map((currentComment) => {
     if (currentComment.id === parentCommentId) {
+      inserted = true;
       return {
         ...currentComment,
         replies: [...currentComment.replies, comment],
       };
     }
 
-    return {
-      ...currentComment,
-      replies: addOptimisticComment(
-        currentComment.replies,
-        comment,
-        parentCommentId,
-      ),
-    };
+    const replies = insertOptimisticReply(
+      currentComment.replies,
+      comment,
+      parentCommentId,
+    );
+    if (replies !== currentComment.replies) {
+      inserted = true;
+      return { ...currentComment, replies };
+    }
+
+    return currentComment;
   });
+
+  return inserted ? nextComments : [comment, ...comments];
+}
+
+function insertOptimisticReply(
+  comments: BlogComment[],
+  comment: BlogComment,
+  parentCommentId: string,
+): BlogComment[] {
+  let inserted = false;
+  const nextComments = comments.map((currentComment) => {
+    if (currentComment.id === parentCommentId) {
+      inserted = true;
+      return {
+        ...currentComment,
+        replies: [...currentComment.replies, comment],
+      };
+    }
+
+    const replies = insertOptimisticReply(
+      currentComment.replies,
+      comment,
+      parentCommentId,
+    );
+    if (replies !== currentComment.replies) {
+      inserted = true;
+      return { ...currentComment, replies };
+    }
+
+    return currentComment;
+  });
+
+  return inserted ? nextComments : comments;
 }
 
 function updateCommentReaction(
-  comments: CmsBlogComment[],
+  comments: BlogComment[],
   commentId: string,
-  reactionType: CommentReactionInput["reactionType"],
-): CmsBlogComment[] {
+  previousReaction: BlogCommentReaction | undefined,
+  nextReaction: BlogCommentReaction | undefined,
+): BlogComment[] {
   return comments.map((comment) => {
     if (comment.id === commentId) {
       return {
         ...comment,
-        likesCount:
-          reactionType === "like" ? comment.likesCount + 1 : comment.likesCount,
-        dislikesCount:
-          reactionType === "dislike"
-            ? comment.dislikesCount + 1
-            : comment.dislikesCount,
+        likes:
+          comment.likes +
+          Number(nextReaction === "like") -
+          Number(previousReaction === "like"),
+        dislikes:
+          comment.dislikes +
+          Number(nextReaction === "dislike") -
+          Number(previousReaction === "dislike"),
       };
     }
 
     return {
       ...comment,
-      replies: updateCommentReaction(comment.replies, commentId, reactionType),
+      replies: updateCommentReaction(
+        comment.replies,
+        commentId,
+        previousReaction,
+        nextReaction,
+      ),
     };
   });
 }

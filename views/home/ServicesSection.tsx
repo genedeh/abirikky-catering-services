@@ -1,256 +1,380 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const floatingAccents = [
-  {
-    src: "/bgIcons/bgIcon2.png",
-    className:
-      "left-[6%] top-[18%] h-14 w-20 rotate-12 md:left-[4%] lg:left-[7%]",
-  },
-  {
-    src: "/bgIcons/bgIcon1.png",
-    className:
-      "right-[9%] top-[10%] h-16 w-24 -rotate-12 md:right-[12%] xl:right-[15%]",
-  },
-  {
-    src: "/bgIcons/bgIcon2.png",
-    className:
-      "bottom-[18%] left-[36%] h-12 w-16 -rotate-12 md:left-[42%] xl:left-[38%]",
-  },
-  {
-    src: "/bgIcons/bgIcon1.png",
-    className:
-      "bottom-[9%] right-[6%] h-14 w-24 rotate-45 md:right-[10%] xl:right-[8%]",
-  },
-];
+import { homeServices, type HomeService } from "@/constants/serviceData";
 
-const services = [
-  { title: "Weddings", variant: "filled", className: "w-[12rem]" },
-  { title: "Grand Celebrations", variant: "outlined", className: "w-[15rem]" },
-  { title: "Conference Catering", variant: "outlined", className: "w-[16rem]" },
-  { title: "Corporate Catering", variant: "filled", className: "w-[15rem]" },
-  { title: "Food in Bowl", variant: "filled", className: "w-[13rem]" },
-  { title: "Home Delivery", variant: "outlined", className: "w-[14rem]" },
-];
+const serviceStepCount = Math.max(1, homeServices.length - 1);
+
+function getContactHref(service: HomeService) {
+  const params = new URLSearchParams();
+  params.set("service", service.contactService);
+  params.set("message", service.contactMessage);
+  return "/contact?" + params.toString();
+}
 
 export function ServicesSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const leftViewportRef = useRef<HTMLDivElement>(null);
-  const leftTrackRef = useRef<HTMLDivElement>(null);
-  const shapeRef = useRef<HTMLDivElement | null>(null);
-  const imageRef = useRef<HTMLDivElement | null>(null);
+  const desktopStageRef = useRef<HTMLDivElement>(null);
+  const mobileListRef = useRef<HTMLDivElement>(null);
+  const activeServiceIndexRef = useRef(0);
+  const [activeServiceIndex, setActiveServiceIndex] = useState(0);
+
+  const updateActiveService = useCallback((index: number) => {
+    const nextIndex = Math.max(0, Math.min(index, homeServices.length - 1));
+    const previousIndex = activeServiceIndexRef.current;
+
+    if (nextIndex === previousIndex) {
+      return;
+    }
+
+    activeServiceIndexRef.current = nextIndex;
+    setActiveServiceIndex(nextIndex);
+  }, []);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    const section = sectionRef.current;
-    const leftViewport = leftViewportRef.current;
-    const leftTrack = leftTrackRef.current;
-    const shape = shapeRef.current;
-    const image = imageRef.current;
+    const desktopStage = desktopStageRef.current;
+    const mobileList = mobileListRef.current;
 
-    if (!section || !leftViewport || !leftTrack || !shape || !image) {
+    if (!desktopStage || !mobileList) {
       return;
     }
 
-    const context = gsap.context(() => {
-      const revealTimeline = gsap.timeline({
+    const media = gsap.matchMedia();
+
+    media.add("(min-width: 1024px)", () => {
+      const slides = Array.from(
+        desktopStage.querySelectorAll<HTMLElement>("[data-desktop-service]"),
+      );
+
+      if (slides.length === 0) {
+        return;
+      }
+
+      gsap.set(slides, { autoAlpha: 0, y: 48 });
+      const firstSlide = slides[0];
+
+      if (firstSlide) {
+        gsap.set(firstSlide, { autoAlpha: 1, y: 0 });
+      }
+
+      const timeline = gsap.timeline({
         scrollTrigger: {
-          trigger: section,
-          start: "top 68%",
-          toggleActions: "play none none reset",
+          trigger: desktopStage,
+          start: "top top+=72",
+          end: () =>
+            "+=" +
+            Math.max(
+              (window.innerHeight - 72) * serviceStepCount * 0.72,
+              serviceStepCount * 320,
+            ),
+          pin: true,
+          scrub: 0.35,
+          snap: {
+            snapTo: ScrollTrigger.snapDirectional(1 / serviceStepCount),
+            delay: 0.04,
+            duration: { min: 0.18, max: 0.42 },
+            ease: "power1.inOut",
+          },
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) =>
+            updateActiveService(
+              Math.round(self.progress * serviceStepCount),
+            ),
+          onRefresh: (self) =>
+            updateActiveService(
+              Math.round(self.progress * serviceStepCount),
+            ),
         },
       });
 
-      gsap.set(shape, {
-        opacity: 0,
-        xPercent: 115,
-      });
-      gsap.set(image, {
-        opacity: 0,
-        scale: 0.92,
-        transformOrigin: "50% 50%",
-      });
+      for (let index = 0; index < serviceStepCount; index += 1) {
+        const currentSlide = slides[index];
+        const nextSlide = slides[index + 1];
 
-      revealTimeline
-        .to(shape, {
-          opacity: 1,
-          xPercent: 0,
-          duration: 0.85,
-          ease: "power3.out",
-        })
-        .to(
-          image,
+        if (!currentSlide || !nextSlide) {
+          continue;
+        }
+
+        const transitionStart = index + 0.45;
+
+        timeline.to(
+          currentSlide,
           {
-            opacity: 1,
-            scale: 1,
-            duration: 0.68,
-            ease: "back.out(1.45)",
+            autoAlpha: 0,
+            y: -48,
+            duration: 0.55,
+            ease: "none",
           },
-          "-=0.24",
+          transitionStart,
         );
-
-      const media = gsap.matchMedia();
-
-      media.add("(min-width: 1024px)", () => {
-        const getScrollDistance = () =>
-          Math.max(0, leftTrack.scrollHeight - leftViewport.offsetHeight);
-
-        gsap.set(leftTrack, { y: 0 });
-
-        const tween = gsap.to(leftTrack, {
-          y: () => -getScrollDistance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: () => `+=${getScrollDistance() + window.innerHeight * 0.25}`,
-            pin: true,
-            scrub: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
+        timeline.fromTo(
+          nextSlide,
+          { autoAlpha: 0, y: 48 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.55,
+            ease: "none",
           },
+          transitionStart,
+        );
+      }
+
+      return () => {
+        timeline.scrollTrigger?.kill();
+        timeline.kill();
+      };
+    });
+
+    media.add(
+      "(max-width: 1023px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const rows = Array.from(
+          mobileList.querySelectorAll<HTMLElement>("[data-mobile-service]"),
+        );
+        const tweens: gsap.core.Tween[] = [];
+
+        rows.forEach((row, index) => {
+          const copy = row.querySelector<HTMLElement>("[data-service-copy]");
+          const art = row.querySelector<HTMLElement>("[data-service-art]");
+
+          if (!copy || !art) {
+            return;
+          }
+
+          const copyOffset = index % 2 === 0 ? -34 : 34;
+          const trigger = {
+            trigger: row,
+            start: "top 84%",
+            toggleActions: "play none none reverse",
+          };
+
+          tweens.push(
+            gsap.fromTo(
+              copy,
+              { autoAlpha: 0, x: copyOffset },
+              {
+                autoAlpha: 1,
+                x: 0,
+                duration: 0.62,
+                ease: "power2.out",
+                scrollTrigger: trigger,
+              },
+            ),
+            gsap.fromTo(
+              art,
+              { autoAlpha: 0, x: -copyOffset },
+              {
+                autoAlpha: 1,
+                x: 0,
+                duration: 0.62,
+                delay: 0.06,
+                ease: "power2.out",
+                scrollTrigger: { ...trigger },
+              },
+            ),
+          );
         });
 
         return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-          gsap.set(leftTrack, { clearProps: "transform" });
+          tweens.forEach((tween) => {
+            tween.scrollTrigger?.kill();
+            tween.kill();
+          });
         };
-      });
+      },
+    );
 
-      return () => {
-        media.revert();
-      };
-    }, section);
-
-    return () => {
-      context.revert();
-    };
-  }, []);
+    return () => media.revert();
+  }, [updateActiveService]);
 
   return (
-    <section
-      ref={sectionRef}
-      id="services"
-      className="relative z-base overflow-visible py-24 sm:py-28 lg:min-h-screen lg:py-14"
-    >
-      {floatingAccents.map((accent) => (
+    <section id="services" className="relative z-base overflow-visible">
+      <div className="relative px-container-x pb-16 pt-28 lg:hidden">
         <span
-          key={`${accent.src}-${accent.className}`}
           aria-hidden="true"
-          className={`pointer-events-none absolute z-base block ${accent.className}`}
-        >
-          <Image
-            src={accent.src}
-            alt=""
-            fill
-            sizes="96px"
-            className="object-contain"
-          />
-        </span>
-      ))}
+          className="pointer-events-none absolute right-0 top-32 h-64 w-64 rounded-full bg-gold-500/[0.07] blur-[90px]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-1/3 left-0 h-56 w-56 rounded-full bg-green-500/[0.06] blur-[90px]"
+        />
 
-      <div className="mx-auto grid w-full max-w-container items-start gap-16 px-container-x lg:h-[calc(100vh-7rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+        <div className="relative z-raised mx-auto w-full max-w-container">
+          <p className="text-lg font-semibold text-gold-500 sm:text-xl">
+            Services / <span className="text-green-500">awọn iṣẹ</span>
+          </p>
+          <h2 className="mt-4 max-w-3xl font-display text-[2.8rem] font-bold leading-[1.05] text-white sm:text-[4rem]">
+            Catering made for{" "}
+            <span className="text-green-500">every gathering</span>
+          </h2>
+          <p className="mt-5 max-w-2xl text-sm font-medium leading-7 text-white/70 sm:text-lg sm:leading-8">
+            Nigerian favourites, thoughtful service, and a menu shaped around
+            the people you are bringing together.
+          </p>
+        </div>
+
         <div
-          ref={leftViewportRef}
-          className="relative z-raised lg:h-full lg:overflow-hidden"
+          ref={mobileListRef}
+          className="relative z-raised mx-auto mt-8 w-full max-w-container"
         >
-          <div ref={leftTrackRef} className="relative z-raised lg:pb-24">
-            <div className="pointer-events-none absolute -left-6 bottom-48 hidden select-none font-display text-[7rem] font-bold leading-none text-white/[0.035] md:block lg:text-[10rem] xl:text-[12rem]">
-              delicious
-            </div>
-
-            <p className="relative z-raised text-lg font-semibold text-gold-500 sm:text-xl">
-              Services / <span className="text-green-500">awọn iṣẹ</span>
-            </p>
-
-            <h2 className="relative z-raised mt-5 max-w-3xl font-display text-[3rem] font-bold leading-[1.05] text-white sm:text-[4rem] lg:text-[5rem]">
-              Catering made for{" "}
-              <span className="text-green-500">every gathering</span>
-            </h2>
-
-            <p className="relative z-raised mt-7 max-w-2xl text-base font-medium leading-8 text-white/70 sm:text-lg">
-              From intimate home dining to full-scale celebrations, our team
-              prepares Nigerian classics and intercontinental dishes with the
-              timing, polish, and warmth your guests will remember.
-            </p>
-
-            <div className="relative z-raised mt-12 flex max-w-2xl flex-wrap items-center gap-4 sm:gap-5">
-              {services.map(({ title, variant, className }) => (
-                <div
-                  key={title}
-                  className={`inline-flex h-14 items-center justify-center rounded-full px-6 text-center text-sm font-extrabold uppercase tracking-normal shadow-sm transition-colors duration-200 sm:h-16 sm:text-base ${className} ${
-                    variant === "filled"
-                      ? "bg-white text-charcoal-700 hover:bg-cream-100"
-                      : "border-2 border-gold-500 bg-transparent text-white hover:bg-gold-500/10"
-                  }`}
+          {homeServices.map((service, index) => {
+            const copy = (
+              <div
+                data-service-copy
+                className="min-w-0 py-3"
+              >
+                <h3 className="mt-2 font-display text-xl font-bold leading-tight text-white sm:text-2xl">
+                  {service.title}
+                </h3>
+                <p className="mt-3 text-xs font-medium leading-6 text-white/70 sm:text-sm">
+                  {service.description}
+                </p>
+                <Link
+                  href={getContactHref(service)}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-green-500 transition-colors duration-200 hover:text-gold-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-500 sm:text-sm"
                 >
-                  {title}
-                </div>
-              ))}
-            </div>
-
-            <div className="relative z-raised mt-14 max-w-2xl">
-              <div className="pointer-events-none absolute left-1/2 top-1/2 h-28 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-green-500/25 blur-2xl" />
-              <a
-                href="#menu"
-                className="relative inline-flex w-full items-center justify-center overflow-hidden rounded-full border-2 border-green-500 px-16 py-5 text-center text-base font-bold text-green-500 shadow-green-sm transition-colors duration-200 hover:bg-green-500 hover:text-white"
+                  Ask about this service
+                  <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            );
+            const artwork = (
+              <div
+                data-service-art
+                className="relative isolate aspect-[4/5] min-w-0"
               >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-4 top-1/2 h-10 w-14 -translate-y-1/2"
-                >
-                  <Image
-                    src="/bgIcons/bgIcon1.png"
-                    alt=""
-                    fill
-                    sizes="56px"
-                    className="object-contain"
-                  />
-                </span>
-                <span className="relative z-raised">Come choose your taste</span>
+                  className="pointer-events-none absolute left-[10%] top-[12%] h-3/4 w-3/4 rounded-full bg-gold-500/[0.14] blur-3xl"
+                />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-4 top-1/2 h-10 w-14 -translate-y-1/2 scale-x-[-1]"
-                >
-                  <Image
-                    src="/bgIcons/bgIcon1.png"
-                    alt=""
-                    fill
-                    sizes="56px"
-                    className="object-contain"
-                  />
-                </span>
-              </a>
-            </div>
-          </div>
+                  className="pointer-events-none absolute bottom-[8%] right-[5%] h-1/2 w-1/2 rounded-full bg-green-500/[0.12] blur-3xl"
+                />
+                <Image
+                  src={service.image}
+                  alt={service.imageAlt}
+                  fill
+                  sizes="(min-width: 640px) 45vw, 46vw"
+                  className="object-contain drop-shadow-xl"
+                />
+              </div>
+            );
+
+            return (
+              <article
+                key={service.id}
+                data-mobile-service
+                className="grid grid-cols-2 items-center gap-2 py-7 sm:gap-6 sm:py-9"
+              >
+                {index % 2 === 0 ? (
+                  <>
+                    {copy}
+                    {artwork}
+                  </>
+                ) : (
+                  <>
+                    {artwork}
+                    {copy}
+                  </>
+                )}
+              </article>
+            );
+          })}
         </div>
+      </div>
 
-        <div className="relative min-h-[32rem] md:min-h-[34rem] lg:h-full lg:min-h-0 lg:self-start">
-          <div className="pointer-events-none absolute -top-8 right-0 hidden select-none font-display text-[8rem] font-bold leading-none text-white/[0.035] md:block lg:text-[12rem] xl:text-[14rem]">
-            fun mi
-          </div>
+      <div
+        ref={desktopStageRef}
+        className="relative isolate hidden h-[calc(100svh-4.5rem)] overflow-visible lg:block"
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-28 top-[12%] h-[38rem] w-[38rem] rounded-full bg-gold-500/[0.08] blur-[110px]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-20 left-[8%] h-[28rem] w-[28rem] rounded-full bg-green-500/[0.07] blur-[100px]"
+        />
 
-          <div className="absolute right-4 top-1/2 h-[28rem] w-[18rem] -translate-y-1/2 sm:right-10 sm:h-[33rem] sm:w-[21rem] md:bottom-8 md:right-auto md:left-1/2 md:top-auto md:h-[18rem] md:w-[34rem] md:-translate-x-1/2 md:translate-y-0 lg:right-8 lg:left-auto lg:top-1/2 lg:bottom-auto lg:h-[38rem] lg:w-[24rem] lg:-translate-x-0 lg:-translate-y-1/2">
-            <div ref={shapeRef} className="h-full w-full rounded-lg bg-gold-500" />
-          </div>
-
-          <div className="pointer-events-none absolute right-[calc(5.5rem-180px)] top-[58%] z-raised h-[30rem] w-[30rem] -translate-y-1/2 sm:right-[calc(7rem-180px)] sm:h-[36rem] sm:w-[36rem] md:bottom-0 md:right-0 md:top-auto md:h-[30rem] md:w-[40rem] md:translate-y-0 lg:right-[calc(8.5rem-180px)] lg:top-[58%] lg:bottom-auto lg:h-[43rem] lg:w-[43rem] lg:-translate-y-1/2">
-            <div ref={imageRef} className="relative h-full w-full">
-              <Image
-                src="/section/sectionImage2.png"
-                alt="Catering service dish"
-                fill
-                sizes="(min-width: 1024px) 688px, (min-width: 640px) 576px, 480px"
-                className="object-contain drop-shadow-2xl"
-                loading="eager"
-              />
+        <div className="relative mx-auto flex h-full w-full max-w-container flex-col px-container-x py-6 xl:py-8">
+          <header className="relative z-raised max-w-5xl">
+            <div>
+              <p className="text-lg font-semibold text-gold-500">
+                Services / <span className="text-green-500">awọn iṣẹ</span>
+              </p>
+              <h2 className="mt-4 font-display text-[3.5rem] font-bold leading-[1.02] text-white xl:text-[4.25rem]">
+                Catering made for{" "}
+                <span className="text-green-500">every gathering</span>
+              </h2>
+              <p className="mt-4 max-w-2xl text-base font-medium leading-7 text-white/65">
+                Nigerian favourites, thoughtful service, and a menu shaped
+                around the people you are bringing together.
+              </p>
             </div>
+          </header>
+
+          <div className="relative z-raised min-h-0 flex-1">
+            {homeServices.map((service, index) => (
+              <article
+                key={service.id}
+                data-desktop-service
+                aria-hidden={activeServiceIndex !== index}
+                className={
+                  "absolute inset-0 grid min-h-0 items-center gap-12 lg:grid-cols-[0.86fr_1.14fr] xl:gap-16 " +
+                  (index === 0 ? "visible opacity-100" : "invisible opacity-0")
+                }
+              >
+                <div className="max-w-xl">
+                  <h3 className="font-display text-4xl font-bold leading-[1.04] text-white xl:text-6xl">
+                    {service.title}
+                  </h3>
+                  <p className="mt-6 max-w-lg text-lg font-medium leading-8 text-white/70">
+                    {service.description}
+                  </p>
+                  <Link
+                    href={getContactHref(service)}
+                    className="mt-8 inline-flex items-center gap-3 rounded-full bg-green-500/10 px-5 py-3 text-sm font-extrabold text-green-500 transition-colors duration-200 hover:bg-green-500/20 hover:text-gold-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-500"
+                  >
+                    Ask about {service.title}
+                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                  </Link>
+                </div>
+
+                <div
+                  data-service-art
+                  className="relative flex h-[52vh] min-h-[20rem] max-h-[38rem] w-full items-center justify-center"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[10%] rounded-full bg-gold-500/[0.15] blur-[85px]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-[8%] right-[8%] h-1/2 w-1/2 rounded-full bg-green-500/[0.12] blur-[80px]"
+                  />
+                  {Math.abs(index - activeServiceIndex) <= 1 ? (
+                    <Image
+                      src={service.image}
+                      alt={service.imageAlt}
+                      fill
+                      sizes="(min-width: 1280px) 720px, 54vw"
+                      className="object-contain drop-shadow-2xl"
+                      loading="lazy"
+                    />
+                  ) : null}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </div>

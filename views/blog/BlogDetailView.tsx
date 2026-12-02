@@ -46,7 +46,7 @@ export function BlogDetailView({ slug }: BlogDetailViewProps) {
     toggleLike,
     totalCommentCount,
     userName,
-  } = useBlogComments(post?.id);
+  } = useBlogComments(post?.slug);
 
   useEffect(() => {
     if (!post?.id || trackedPostIdRef.current === post.id) {
@@ -54,7 +54,7 @@ export function BlogDetailView({ slug }: BlogDetailViewProps) {
     }
 
     trackedPostIdRef.current = post.id;
-    trackViewMutation.mutate(post.id);
+    trackViewMutation.mutate();
   }, [post?.id, trackViewMutation]);
 
   if (blogQuery.isLoading) {
@@ -66,7 +66,7 @@ export function BlogDetailView({ slug }: BlogDetailViewProps) {
       <main className="relative min-h-screen pt-nav-h">
         <ErrorStateCard
           title="Blog post unavailable"
-          description="We could not load this blog post from the CMS. Refresh and try again."
+          description="We could not load this blog post. Refresh and try again."
           isRefreshing={blogQuery.isFetching}
           onRefresh={() => void blogQuery.refetch()}
         />

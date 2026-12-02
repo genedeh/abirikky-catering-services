@@ -6,16 +6,11 @@ import { queryKeys } from "@/constants/queryKeys";
 import {
   getGalleryItems,
   type GalleryItemsParams,
-} from "@/services/galleryService";
-import { toGalleryItem } from "@/types/cms";
+} from "@/services/localContentService";
 
 export function useGalleryItemsQuery(params: GalleryItemsParams) {
   return useQuery({
     queryKey: queryKeys.gallery.list(params),
     queryFn: () => getGalleryItems(params),
-    select: (data) => ({
-      items: data.items.map(toGalleryItem),
-      pagination: data.pagination,
-    }),
   });
 }

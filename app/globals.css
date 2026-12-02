@@ -93,3 +93,63 @@ body {
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+.food-image-hover-target {
+  pointer-events: none;
+}
+
+.food-image-hover-hit {
+  clip-path: ellipse(30% 32% at 50% 52%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .food-image-hover-target {
+    perspective: 1100px;
+    perspective-origin: 50% 48%;
+  }
+
+  .food-image-hover-hit {
+    pointer-events: auto;
+  }
+
+  .food-image-hover-surface {
+    backface-visibility: hidden;
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform-origin: 50% 52%;
+  }
+
+  .food-image-hover-target[data-food-hover="hero-front"] > .food-image-hover-hit {
+    clip-path: ellipse(30% 32% at 50% 52%);
+  }
+
+  .food-image-hover-target[data-food-hover="hero-back"] > .food-image-hover-hit {
+    clip-path: ellipse(32% 34% at 50% 50%);
+  }
+
+  .food-image-hover-target[data-food-hover="about"] > .food-image-hover-hit {
+    clip-path: ellipse(29% 24% at 44% 54%);
+  }
+
+  .food-image-hover-target[data-food-hover="hero-front"]
+    > .food-image-hover-hit:hover
+    + .food-image-hover-surface {
+    transform: translate3d(0, -5px, 32px) rotateX(3deg) rotateY(-8deg)
+      rotateZ(-1.4deg) scale(1.025);
+  }
+
+  .food-image-hover-target[data-food-hover="hero-back"]
+    > .food-image-hover-hit:hover
+    + .food-image-hover-surface {
+    transform: translate3d(0, -4px, 20px) rotateX(-2.5deg) rotateY(7deg)
+      rotateZ(1.2deg) scale(1.02);
+  }
+
+  .food-image-hover-target[data-food-hover="about"]
+    > .food-image-hover-hit:hover
+    + .food-image-hover-surface {
+    transform: translate3d(0, -4px, 24px) rotateX(2.5deg) rotateY(-7deg)
+      rotateZ(0.8deg) scale(1.025);
+  }
+}

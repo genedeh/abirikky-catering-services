@@ -5,7 +5,6 @@ export const queryKeys = {
     detail: (slug: string) => ["blog", "detail", slug] as const,
     list: (params: unknown) => ["blog", "list", params] as const,
   },
-  clientMeta: ["client-meta"] as const,
   gallery: {
     list: (params: unknown) => ["gallery", "list", params] as const,
   },

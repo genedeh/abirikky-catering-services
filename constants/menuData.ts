@@ -146,7 +146,9 @@ export const menuItems: MenuCardItem[] = Object.entries(categoryItems).flatMap(
     names.map((name, itemIndex) => ({
       id: `${category.toLowerCase()}-${itemIndex + 1}`,
       name,
+      slug: slugify(name),
       category,
+      categorySlug: slugify(category),
       image: heroImages[(categoryIndex + itemIndex) % heroImages.length],
     }))
 );

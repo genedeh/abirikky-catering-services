@@ -171,7 +171,8 @@ export const blogPosts: BlogPost[] = [...blogSeeds, ...generatedPosts].map(
     ...post,
     id: `blog-${index + 1}`,
     slug: slugify(post.title),
-    image: `https://picsum.photos/seed/abirikky-blog-${index + 1}/900/640`,
+    categorySlug: slugify(post.category),
+    image: ["/hero/heroImage1.png", "/hero/heroImage2.png", "/hero/heroImage3.png"][index % 3],
   }),
 );
 

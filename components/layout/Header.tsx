@@ -18,7 +18,7 @@ const navigationItems = [
 
 export function Header() {
   const [hasScrolled, setHasScrolled] = useState(false);
-  const [isMenuActive, setIsMenuActive] = useState(false);
+  const [isOnGoldSection, setIsOnGoldSection] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -51,22 +51,23 @@ export function Header() {
   useEffect(() => {
     const handleScroll = () => {
       setHasScrolled(window.scrollY > 12);
-      const menuSection = document.getElementById("menu");
+      const isOnGoldSection = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-nav-theme='gold']"),
+      ).some((section) => {
+        const bounds = section.getBoundingClientRect();
+        return bounds.top <= 80 && bounds.bottom >= 80;
+      });
 
-      if (!menuSection) {
-        setIsMenuActive(false);
-        return;
-      }
-
-      const menuBounds = menuSection.getBoundingClientRect();
-      setIsMenuActive(menuBounds.top <= 80 && menuBounds.bottom >= 80);
+      setIsOnGoldSection(isOnGoldSection);
     };
 
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
     };
   }, []);
 
@@ -153,9 +154,9 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-[10000] transition-colors duration-300 ${
-        isMenuActive
-          ? "border-b border-white/15 bg-gold-500/30 shadow-sm backdrop-blur-md"
+      className={`fixed inset-x-0 top-0 z-[10000] transition-all duration-500 ease-out motion-reduce:transition-none ${
+        isOnGoldSection
+          ? "border-b border-charcoal-900/15 bg-gold-500/45 shadow-sm backdrop-blur-md"
           : hasScrolled
           ? "border-b border-white/10 bg-charcoal-900/35 shadow-sm backdrop-blur-md"
           : "bg-transparent"
@@ -165,19 +166,23 @@ export function Header() {
         <Link
           href="/"
           aria-label="Abirikky home"
-          className={`shrink-0 transition-colors duration-300 ${
-            isMenuActive
-              ? "rounded-lg bg-charcoal-900 px-3 py-2 shadow-sm"
-              : ""
-          }`}
+          className="relative isolate inline-flex shrink-0 items-center"
         >
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute -inset-x-3 -inset-y-2 rounded-lg border-2 transition-all duration-500 ease-out motion-reduce:transition-none ${
+              isOnGoldSection
+                ? "scale-100 border-charcoal-900 bg-charcoal-900 opacity-100 shadow-lg ring-2 ring-charcoal-900/25"
+                : "scale-95 border-transparent bg-transparent opacity-0 shadow-none ring-0"
+            }`}
+          />
           <Image
             src="/logoFull.png"
             alt="Abirikky"
             width={180}
             height={64}
             priority
-            className="h-auto w-32 sm:w-40 lg:w-44"
+            className="relative z-10 h-auto w-32 sm:w-40 lg:w-44"
           />
         </Link>
 
@@ -190,13 +195,13 @@ export function Header() {
               key={item.href}
               href={item.href}
               aria-current={isNavItemActive(item.href) ? "page" : undefined}
-              className={
+              className={`transition-colors duration-300 motion-reduce:transition-none ${
                 isNavItemActive(item.href)
-                  ? `font-bold transition-colors duration-200 ${
-                      isMenuActive ? "text-charcoal-700" : "text-gold-500"
-                    }`
-                  : "text-white/85 transition-colors duration-200 hover:text-gold-500"
-              }
+                  ? `font-bold ${isOnGoldSection ? "text-charcoal-900" : "text-gold-500"}`
+                  : isOnGoldSection
+                  ? "text-charcoal-800/90 hover:text-charcoal-900"
+                  : "text-white/85 hover:text-gold-500"
+              }`}
             >
               {item.label}
             </Link>
@@ -210,14 +215,14 @@ export function Header() {
           </Link>
 
           <HeaderBasketButton
-            badgeTone={isMenuActive ? "green" : "gold"}
+            badgeTone={isOnGoldSection ? "green" : "gold"}
             onOpenCart={() => setIsCartDrawerOpen(true)}
           />
         </nav>
 
         <div className="flex items-center gap-3 lg:hidden">
           <HeaderBasketButton
-            badgeTone={isMenuActive ? "green" : "gold"}
+            badgeTone={isOnGoldSection ? "green" : "gold"}
             onOpenCart={() => setIsCartDrawerOpen(true)}
           />
 
@@ -225,7 +230,11 @@ export function Header() {
             type="button"
             aria-label="Open navigation menu"
             onClick={() => setIsDrawerOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-white/20"
+            className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none ${
+              isOnGoldSection
+                ? "border-charcoal-900/20 bg-charcoal-900/10 text-charcoal-900 hover:bg-charcoal-900/15"
+                : "border-white/15 bg-white/10 text-white hover:bg-white/20"
+            }`}
           >
             <Menu aria-hidden="true" className="h-6 w-6" />
           </button>

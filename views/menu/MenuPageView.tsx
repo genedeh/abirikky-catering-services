@@ -224,7 +224,7 @@ export function MenuPageView({ initialSlug }: MenuPageViewProps) {
 
         {menuQuery.isError ? (
           <ErrorStateCard
-            description="We could not load the menu from the CMS. Refresh and try again."
+            description="We could not load the local menu data. Refresh and try again."
             isRefreshing={menuQuery.isFetching}
             onRefresh={() => void menuQuery.refetch()}
           />

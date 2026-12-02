@@ -2,18 +2,12 @@
 
 import Image from "next/image";
 import { ArrowRight, CalendarDays, MessageCircle, Phone } from "lucide-react";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 
+import { contactServiceOptions } from "@/constants/serviceData";
 import { buildWhatsAppContactMessage } from "@/utils/whatsappOrder";
 
-const serviceOptions = [
-  "Event catering",
-  "Corporate lunch",
-  "Home delivery",
-  "Wedding catering",
-  "Private dining",
-  "Custom menu planning",
-];
+const serviceOptions = contactServiceOptions;
 
 const contactStats = [
   { label: "Event spreads", value: "Owambe" },
@@ -65,6 +59,26 @@ export function ContactPageView() {
   const [formState, setFormState] = useState<ContactFormState>(initialFormState);
   const [errorMessage, setErrorMessage] = useState("");
   const [hasCopied, setHasCopied] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedService = params.get("service");
+    const requestedMessage = params.get("message");
+
+    if (!requestedService && !requestedMessage) {
+      return;
+    }
+
+    setFormState((currentState) => ({
+      ...currentState,
+      serviceInterest:
+        requestedService && serviceOptions.includes(requestedService)
+          ? requestedService
+          : currentState.serviceInterest,
+      message: requestedMessage || currentState.message,
+    }));
+  }, []);
+
   const whatsappPayload = useMemo(() => {
     if (typeof window === "undefined") {
       return null;

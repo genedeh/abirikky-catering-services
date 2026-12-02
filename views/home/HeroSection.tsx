@@ -59,6 +59,7 @@ export function HeroSection() {
   const goldCircleRef = useRef<HTMLDivElement | null>(null);
   const goldGlowRef = useRef<HTMLDivElement | null>(null);
   const plateRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const accentLayerRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -66,17 +67,31 @@ export function HeroSection() {
     const section = sectionRef.current;
     const goldCircle = goldCircleRef.current;
     const goldGlow = goldGlowRef.current;
-    const plates = plateRefs.current.filter(Boolean);
+    const plates = plateRefs.current.filter(
+      (plate): plate is HTMLDivElement => plate !== null,
+    );
+    const accentLayers = accentLayerRefs.current.filter(
+      (accent): accent is HTMLSpanElement => accent !== null,
+    );
+    const [frontPlate, backPlate] = plates;
 
-    if (!section || !goldCircle || !goldGlow || plates.length === 0) {
+    if (!section || !goldCircle || !goldGlow || !frontPlate || !backPlate) {
+      return;
+    }
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set([goldCircle, goldGlow, ...plates], {
+        opacity: 1,
+        scale: 1,
+      });
       return;
     }
 
     const context = gsap.context(() => {
       const timeline = gsap.timeline({
         defaults: {
-          duration: 0.72,
-          ease: "back.out(1.7)",
+          duration: 0.82,
+          ease: "power3.out",
         },
         scrollTrigger: {
           trigger: section,
@@ -87,7 +102,7 @@ export function HeroSection() {
 
       gsap.set([goldCircle, goldGlow, ...plates], {
         opacity: 0,
-        scale: 0.42,
+        scale: 0.9,
         transformOrigin: "50% 50%",
       });
 
@@ -95,7 +110,7 @@ export function HeroSection() {
         .to(goldGlow, {
           opacity: 1,
           scale: 1,
-          duration: 0.56,
+          duration: 0.72,
           ease: "power3.out",
         })
         .to(
@@ -117,7 +132,48 @@ export function HeroSection() {
         );
     }, section);
 
+    const parallax = gsap.matchMedia();
+    parallax.add(
+      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+      () => {
+        const makeScrollTrigger = () => ({
+          trigger: section,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.7,
+          invalidateOnRefresh: true,
+        });
+
+        gsap.to(frontPlate, {
+          yPercent: -11,
+          xPercent: 2,
+          rotate: -1.25,
+          ease: "none",
+          scrollTrigger: makeScrollTrigger(),
+        });
+        gsap.to(backPlate, {
+          yPercent: 13,
+          xPercent: -3,
+          rotate: 1.5,
+          ease: "none",
+          scrollTrigger: makeScrollTrigger(),
+        });
+
+        const accentDepths = [54, -66, 42, -50, 70];
+        accentLayers.forEach((accent, index) => {
+          const depth = accentDepths[index % accentDepths.length];
+          gsap.to(accent, {
+            yPercent: -depth,
+            xPercent: index % 2 === 0 ? 14 : -14,
+            ease: "none",
+            scrollTrigger: makeScrollTrigger(),
+          });
+        });
+      },
+    );
+
     return () => {
+      parallax.revert();
       context.revert();
     };
   }, []);
@@ -131,19 +187,26 @@ export function HeroSection() {
         ounje
       </div>
 
-      {floatingAccents.map((accent) => (
+      {floatingAccents.map((accent, index) => (
         <span
           key={`${accent.src}-${accent.className}`}
           aria-hidden="true"
           className={`pointer-events-none absolute z-base block ${accent.className}`}
         >
-          <Image
-            src={accent.src}
-            alt=""
-            fill
-            sizes="56px"
-            className="object-contain"
-          />
+          <span
+            ref={(node) => {
+              accentLayerRefs.current[index] = node;
+            }}
+            className="absolute inset-0"
+          >
+            <Image
+              src={accent.src}
+              alt=""
+              fill
+              sizes="56px"
+              className="object-contain"
+            />
+          </span>
         </span>
       ))}
 
@@ -206,17 +269,28 @@ export function HeroSection() {
                 aria-hidden="true"
                 className={`pointer-events-none absolute z-raised ${plate.className}`}
               >
-                <Image
-                  src={plate.src}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1280px) 896px, (min-width: 1024px) 720px, 544px"
-                  className="object-contain drop-shadow-2xl"
-                  loading="eager"
-                  fetchPriority={
-                    plate.src === "/hero/heroImage2.png" ? "high" : undefined
-                  }
-                />
+                <div
+                  className="food-image-hover-target absolute inset-0"
+                  data-food-hover={index === 0 ? "hero-front" : "hero-back"}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="food-image-hover-hit absolute inset-0"
+                  />
+                  <div className="food-image-hover-surface relative h-full w-full">
+                    <Image
+                      src={plate.src}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1280px) 896px, (min-width: 1024px) 720px, 544px"
+                      className="object-contain drop-shadow-2xl"
+                      loading="eager"
+                      fetchPriority={
+                        plate.src === "/hero/heroImage2.png" ? "high" : undefined
+                      }
+                    />
+                  </div>
+                </div>
               </div>
             ))}
           </div>

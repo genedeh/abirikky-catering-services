@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { blogPosts, blogPostsBySlug } from "@/constants/blogData";
 import { BlogDetailView } from "@/views/blog/BlogDetailView";
 
 type BlogDetailPageProps = {
@@ -8,27 +9,15 @@ type BlogDetailPageProps = {
   }>;
 };
 
-type CmsBlogPostMetadata = {
-  post: {
-    title: string;
-    slug: string;
-    excerpt?: string | null;
-    publishedAt?: string | null;
-    coverImage?: {
-      url?: string | null;
-      alt?: string | null;
-      width?: number | null;
-      height?: number | null;
-    } | null;
-  };
-};
+export function generateStaticParams() {
+  return blogPosts.map((post) => ({ slug: post.slug }));
+}
 
 export async function generateMetadata({
   params,
 }: BlogDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const data = await getBlogPostMetadata(slug);
-  const post = data?.post;
+  const post = blogPostsBySlug[slug];
 
   if (!post) {
     return {
@@ -37,20 +26,12 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${post.title} | Abirikky Blog`;
+  const title = post.title + " | Abirikky Blog";
   const description =
     post.excerpt || "Read the latest catering story from Abirikky.";
-  const canonicalUrl = `/blog/${post.slug}`;
-  const imageUrl = post.coverImage?.url;
-  const images = imageUrl
-    ? [
-        {
-          url: imageUrl,
-          width: post.coverImage?.width ?? 1200,
-          height: post.coverImage?.height ?? 630,
-          alt: post.coverImage?.alt ?? post.title,
-        },
-      ]
+  const canonicalUrl = "/blog/" + post.slug;
+  const images = post.image
+    ? [{ url: post.image, alt: post.imageAlt ?? post.title }]
     : undefined;
 
   return {
@@ -64,14 +45,14 @@ export async function generateMetadata({
       description,
       type: "article",
       url: canonicalUrl,
-      publishedTime: post.publishedAt ?? undefined,
+      publishedTime: post.publishedAt,
       images,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: imageUrl ? [imageUrl] : undefined,
+      images: post.image ? [post.image] : undefined,
     },
   };
 }
@@ -80,32 +61,4 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
   const { slug } = await params;
 
   return <BlogDetailView slug={slug} />;
-}
-
-async function getBlogPostMetadata(slug: string) {
-  const cmsApiUrl = process.env.CMS_API_URL;
-
-  if (!cmsApiUrl) {
-    return null;
-  }
-
-  try {
-    const response = await fetch(
-      new URL(
-        `/api/public/blog-posts/${encodeURIComponent(slug)}?includeRelated=true`,
-        cmsApiUrl,
-      ),
-      {
-        next: { revalidate: 300 },
-      },
-    );
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return (await response.json()) as CmsBlogPostMetadata;
-  } catch {
-    return null;
-  }
 }

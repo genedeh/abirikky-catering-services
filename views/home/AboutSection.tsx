@@ -117,14 +117,25 @@ export function AboutSection() {
 
           <div className="pointer-events-none absolute left-[-2rem] top-1/2 z-raised h-[28rem] w-[36rem] -translate-y-1/2 sm:left-[-1rem] sm:h-[33rem] sm:w-[43rem] md:left-auto md:right-0 md:top-[59%] md:h-[26rem] md:w-[40rem] lg:left-[-2rem] lg:right-auto lg:top-1/2 lg:h-[40rem] lg:w-[52rem]">
             <div ref={imageRef} className="relative h-full w-full">
-              <Image
-                src="/hero/heroImage3.png"
-                alt="Prepared Nigerian dish"
-                fill
-                sizes="(min-width: 1024px) 832px, (min-width: 640px) 688px, 576px"
-                className="object-contain drop-shadow-2xl"
-                loading="eager"
-              />
+              <div
+                className="food-image-hover-target relative h-full w-full"
+                data-food-hover="about"
+              >
+                <span
+                  aria-hidden="true"
+                  className="food-image-hover-hit absolute inset-0"
+                />
+                <div className="food-image-hover-surface relative h-full w-full">
+                  <Image
+                    src="/hero/heroImage3.png"
+                    alt="Prepared Nigerian dish"
+                    fill
+                    sizes="(min-width: 1024px) 832px, (min-width: 640px) 688px, 576px"
+                    className="object-contain drop-shadow-2xl"
+                    loading="eager"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

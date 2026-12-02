@@ -23,6 +23,7 @@ export function GalleryCtaSection() {
   return (
     <section
       id="gallery"
+      data-nav-theme="gold"
       className="relative w-full overflow-hidden bg-gold-500 px-container-x py-24 sm:py-28 lg:py-32"
     >
       <div className="pointer-events-none absolute left-4 top-0 hidden h-full overflow-hidden md:block lg:left-10">
