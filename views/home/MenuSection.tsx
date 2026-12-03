@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGroup, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
 import {
   useMemo,
@@ -14,11 +14,8 @@ import { BasketQuantityControl } from "@/components/basket/BasketQuantityControl
 import { ResilientImage } from "@/components/ui/ResilientImage";
 import { EmptyStateCard } from "@/components/ui/EmptyStateCard";
 import { ErrorStateCard } from "@/components/ui/ErrorStateCard";
-import { menuBadges, type MenuBadge, type MenuCardItem, type MenuCategory } from "@/constants/menuData";
-import {
-  useMenuCategoriesQuery,
-  useMenuSectionItemsQuery,
-} from "@/hooks/useMenuQueries";
+import { type MenuCardItem } from "@/constants/menuData";
+import { useMenuSectionItemsQuery } from "@/hooks/useMenuQueries";
 import {
   normalizeWhatsAppPhone,
   WHATSAPP_ORDER_PHONE,
@@ -49,26 +46,16 @@ function getMenuDescription(item: MenuCardItem) {
 }
 
 export function MenuSection() {
-  const [activeCategory, setActiveCategory] = useState<MenuCategory>("all");
   const [activeIndex, setActiveIndex] = useState(0);
-  const categoryRailRef = useRef<HTMLDivElement | null>(null);
   const carouselRef = useRef<HTMLDivElement | null>(null);
   const slideRefs = useRef<Array<HTMLElement | null>>([]);
   const dragStartRef = useRef<{ pointerId: number; x: number; scrollLeft: number } | null>(null);
   const hasDraggedRef = useRef(false);
-  const menuQuery = useMenuSectionItemsQuery({ limit: 15, category: activeCategory });
-  const categoriesQuery = useMenuCategoriesQuery();
-  const badges = categoriesQuery.data ?? menuBadges;
+  const menuQuery = useMenuSectionItemsQuery({ limit: 15, category: "all" });
   const activeItems = useMemo(() => menuQuery.data ?? [], [menuQuery.data]);
   const resolvedActiveIndex = Math.min(activeIndex, Math.max(0, activeItems.length - 1));
   const isAtStart = resolvedActiveIndex === 0;
   const isAtEnd = resolvedActiveIndex >= activeItems.length - 1;
-
-  const handleCategoryChange = (category: MenuCategory) => {
-    setActiveCategory(category);
-    setActiveIndex(0);
-    carouselRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-  };
 
   const scrollToSlide = (requestedIndex: number) => {
     const nextIndex = Math.max(0, Math.min(requestedIndex, activeItems.length - 1));
@@ -177,31 +164,10 @@ export function MenuSection() {
     hasDraggedRef.current = false;
   };
 
-  const centerCategoryTab = (button: HTMLButtonElement) => {
-    const rail = categoryRailRef.current;
-
-    if (!rail) {
-      return;
-    }
-
-    const railBounds = rail.getBoundingClientRect();
-    const buttonBounds = button.getBoundingClientRect();
-    const targetLeft =
-      rail.scrollLeft +
-      buttonBounds.left -
-      railBounds.left -
-      (rail.clientWidth - buttonBounds.width) / 2;
-
-    rail.scrollTo({
-      left: Math.max(0, Math.min(targetLeft, rail.scrollWidth - rail.clientWidth)),
-      behavior: "smooth",
-    });
-  };
-
   return (
     <section
       id="menu"
-      className="relative isolate w-full overflow-hidden bg-charcoal-900 py-20 sm:py-24 lg:py-28"
+      className="relative isolate w-full scroll-mt-24 overflow-hidden bg-charcoal-900 py-20 sm:py-24 lg:py-28"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <span className="absolute -left-24 top-20 h-80 w-80 rounded-full bg-gold-500/[0.08] blur-[100px]" />
@@ -215,62 +181,20 @@ export function MenuSection() {
       </div>
 
       <div className="relative z-raised mx-auto w-full max-w-container px-container-x">
-        <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-4xl">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-gold-400">
-              Abirikky favourites · Owambe style
+        <header className="flex justify-center text-center">
+          <div className="mx-auto max-w-4xl">
+            <p className="text-lg font-semibold text-gold-500 sm:text-xl">
+              Abirikky / <span className="text-green-500">Àkójọ Oúnjẹ</span>
             </p>
-            <h2 className="mt-3 font-display text-5xl font-bold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
+            <h2 className="mt-5 font-display text-5xl font-bold leading-[1.02] text-white sm:text-6xl lg:text-7xl">
               Our Menu
             </h2>
-            <p className="mt-4 max-w-2xl text-sm font-medium leading-7 text-white/65 sm:text-base sm:leading-8">
+            <p className="mx-auto mt-5 max-w-2xl text-sm font-medium leading-7 text-white/65 sm:text-base sm:leading-8">
               Find a favourite, add it to your basket, or start an order with us
               on WhatsApp.
             </p>
           </div>
         </header>
-
-        <LayoutGroup id="home-menu-categories">
-        <div
-          ref={categoryRailRef}
-          role="group"
-          aria-label="Filter menu by category"
-          className="mt-8 flex max-w-full gap-2 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
-          {badges.map((badge: MenuBadge) => {
-            const categoryValue =
-              badge.slug ?? (badge.label.toLowerCase() === "all" ? "all" : badge.label);
-            const isActive = categoryValue === activeCategory;
-
-            return (
-              <motion.button
-                key={categoryValue}
-                type="button"
-                aria-pressed={isActive}
-                onClick={(event) => {
-                  handleCategoryChange(categoryValue);
-                  centerCategoryTab(event.currentTarget);
-                }}
-                className={`relative isolate inline-flex min-h-11 shrink-0 items-center justify-center rounded-none px-4 text-sm font-bold transition-colors duration-200 sm:px-5 ${
-                  isActive
-                    ? "text-white"
-                    : "text-white/60 hover:text-white"
-                }`}
-              >
-                {isActive ? (
-                  <motion.span
-                    layoutId="home-menu-category-indicator"
-                    aria-hidden="true"
-                    transition={{ type: "spring", stiffness: 340, damping: 32, mass: 0.8 }}
-                    className="absolute inset-0 -z-10 border border-gold-500/35 bg-black shadow-lg shadow-black/25"
-                  />
-                ) : null}
-                <span className="relative">{badge.label}</span>
-              </motion.button>
-            );
-          })}
-        </div>
-        </LayoutGroup>
 
         {menuQuery.isError ? (
           <ErrorStateCard
@@ -295,9 +219,8 @@ export function MenuSection() {
           />
         ) : (
           <>
-            <div className="relative left-1/2 mt-8 w-screen -translate-x-1/2 lg:mt-5">
+            <div className="relative left-1/2 mt-10 w-screen -translate-x-1/2 lg:mt-8">
               <div
-              key={activeCategory}
               ref={carouselRef}
               className="relative flex h-[42rem] w-full snap-x snap-mandatory items-center gap-4 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth px-[8vw] select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:h-[45rem] lg:h-[min(72svh,42rem)] lg:min-h-[34rem] lg:cursor-grab lg:active:cursor-grabbing lg:gap-6 lg:px-[max(4vw,calc(50vw-36rem))]"
               role="region"
