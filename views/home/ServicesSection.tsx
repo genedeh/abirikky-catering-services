@@ -10,6 +10,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { homeServices, type HomeService } from "@/constants/serviceData";
 
 const serviceStepCount = Math.max(1, homeServices.length - 1);
+const finalServiceHold = 0.75;
+const serviceTimelineDuration = serviceStepCount + finalServiceHold;
 
 function getContactHref(service: HomeService) {
   const params = new URLSearchParams();
@@ -59,6 +61,19 @@ export function ServicesSection() {
 
       gsap.set(slides, { autoAlpha: 0, y: 48 });
       const firstSlide = slides[0];
+      const navHeight =
+        document.querySelector("header")?.getBoundingClientRect().height || 72;
+      const snapPoints = Array.from(
+        { length: serviceStepCount + 1 },
+        (_, index) => index / serviceTimelineDuration,
+      );
+      snapPoints.push(1);
+
+      const getActiveIndex = (progress: number) =>
+        Math.min(
+          serviceStepCount,
+          Math.round(progress * serviceTimelineDuration),
+        );
 
       if (firstSlide) {
         gsap.set(firstSlide, { autoAlpha: 1, y: 0 });
@@ -67,31 +82,25 @@ export function ServicesSection() {
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: desktopStage,
-          start: "top top+=72",
+          start: () => `top top+=${navHeight}`,
           end: () =>
             "+=" +
             Math.max(
-              (window.innerHeight - 72) * serviceStepCount * 0.72,
-              serviceStepCount * 320,
+              (window.innerHeight - navHeight) * serviceTimelineDuration * 0.72,
+              serviceTimelineDuration * 320,
             ),
           pin: true,
           scrub: 0.35,
           snap: {
-            snapTo: ScrollTrigger.snapDirectional(1 / serviceStepCount),
+            snapTo: ScrollTrigger.snapDirectional(snapPoints),
             delay: 0.04,
             duration: { min: 0.18, max: 0.42 },
             ease: "power1.inOut",
           },
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          onUpdate: (self) =>
-            updateActiveService(
-              Math.round(self.progress * serviceStepCount),
-            ),
-          onRefresh: (self) =>
-            updateActiveService(
-              Math.round(self.progress * serviceStepCount),
-            ),
+          onUpdate: (self) => updateActiveService(getActiveIndex(self.progress)),
+          onRefresh: (self) => updateActiveService(getActiveIndex(self.progress)),
         },
       });
 
@@ -127,6 +136,13 @@ export function ServicesSection() {
           transitionStart,
         );
       }
+
+      const holdProgress = { value: 0 };
+      timeline.to(
+        holdProgress,
+        { value: 1, duration: finalServiceHold, ease: "none" },
+        serviceStepCount,
+      );
 
       return () => {
         timeline.scrollTrigger?.kill();
@@ -306,17 +322,17 @@ export function ServicesSection() {
           className="pointer-events-none absolute -bottom-20 left-[8%] h-[28rem] w-[28rem] rounded-full bg-green-500/[0.07] blur-[100px]"
         />
 
-        <div className="relative mx-auto flex h-full w-full max-w-container flex-col px-container-x py-6 xl:py-8">
+        <div className="relative mx-auto flex h-full w-full max-w-container flex-col px-container-x py-4 xl:py-5">
           <header className="relative z-raised max-w-5xl">
             <div>
-              <p className="text-lg font-semibold text-gold-500">
+              <p className="text-sm font-semibold text-gold-500 sm:text-base">
                 Services / <span className="text-green-500">awọn iṣẹ</span>
               </p>
-              <h2 className="mt-4 font-display text-[3.5rem] font-bold leading-[1.02] text-white xl:text-[4.25rem]">
+              <h2 className="mt-2 font-display text-[clamp(2.25rem,7svh,3.25rem)] font-bold leading-[1.02] text-white">
                 Catering made for{" "}
                 <span className="text-green-500">every gathering</span>
               </h2>
-              <p className="mt-4 max-w-2xl text-base font-medium leading-7 text-white/65">
+              <p className="mt-2 max-w-5xl text-sm font-medium leading-5 text-white/65">
                 Nigerian favourites, thoughtful service, and a menu shaped
                 around the people you are bringing together.
               </p>
@@ -335,24 +351,24 @@ export function ServicesSection() {
                 }
               >
                 <div className="max-w-xl">
-                  <h3 className="font-display text-4xl font-bold leading-[1.04] text-white xl:text-6xl">
+                  <h3 className="font-display text-[clamp(2rem,7svh,4rem)] font-bold leading-[1.02] text-white">
                     {service.title}
                   </h3>
-                  <p className="mt-6 max-w-lg text-lg font-medium leading-8 text-white/70">
+                  <p className="mt-4 max-w-lg text-base font-medium leading-6 text-white/70">
                     {service.description}
                   </p>
                   <Link
                     href={getContactHref(service)}
-                    className="mt-8 inline-flex items-center gap-3 rounded-full bg-green-500/10 px-5 py-3 text-sm font-extrabold text-green-500 transition-colors duration-200 hover:bg-green-500/20 hover:text-gold-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-500"
+                    className="mt-5 inline-flex items-center gap-2.5 rounded-full bg-green-500/10 px-4 py-2.5 text-xs font-extrabold text-green-500 transition-colors duration-200 hover:bg-green-500/20 hover:text-gold-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-500 sm:text-sm"
                   >
                     Ask about {service.title}
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                    <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
                   </Link>
                 </div>
 
                 <div
                   data-service-art
-                  className="relative flex h-[52vh] min-h-[20rem] max-h-[38rem] w-full items-center justify-center"
+                  className="relative flex h-[min(48svh,38rem)] min-h-0 max-h-[38rem] w-full items-center justify-center"
                 >
                   <span
                     aria-hidden="true"
