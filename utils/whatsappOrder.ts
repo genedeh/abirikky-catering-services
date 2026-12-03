@@ -1,5 +1,4 @@
 import type { BasketItem } from "@/redux/basket/basketSlice";
-import { slugify } from "@/utils/slugify";
 
 export const WHATSAPP_ORDER_PHONE = "2348028335011";
 export const PENDING_WHATSAPP_ORDER_KEY = "pending_whatsapp_order";
@@ -43,14 +42,6 @@ export function toAbsoluteUrl(pathOrUrl: string, origin: string) {
   return `${origin}${path}`;
 }
 
-export function getMenuSlug(itemName: string) {
-  return slugify(itemName);
-}
-
-export function getMenuDetailUrl(itemName: string, origin: string) {
-  return `${origin}/menu/${getMenuSlug(itemName)}`;
-}
-
 export function formatPreferredDateTime(dateTimeValue: string) {
   const date = new Date(dateTimeValue);
 
@@ -78,17 +69,15 @@ export function buildWhatsAppOrder({
 
   const itemLines = cartItems
     .map((item, index) => {
-      const slug = getMenuSlug(item.name);
       const imageUrl = toAbsoluteUrl(item.image, origin);
-      const menuUrl = getMenuDetailUrl(item.name, origin);
+      const menuSectionUrl = toAbsoluteUrl("/#menu", origin);
 
       return `${index + 1}. ${item.name}
    Menu ID: ${item.id}
-   Slug: ${slug}
    Category: ${item.category}
    Quantity: ${item.quantity}
    Image: ${imageUrl}
-   Menu Link: ${menuUrl}`;
+   Menu Section: ${menuSectionUrl}`;
     })
     .join("\n\n");
 

@@ -172,7 +172,7 @@ export const blogPosts: BlogPost[] = [...blogSeeds, ...generatedPosts].map(
     id: `blog-${index + 1}`,
     slug: slugify(post.title),
     categorySlug: slugify(post.category),
-    image: ["/hero/heroImage1.png", "/hero/heroImage2.png", "/hero/heroImage3.png"][index % 3],
+    image: ["/hero/heroImage1.webp", "/hero/heroImage2.webp", "/hero/heroImage3.webp"][index % 3],
   }),
 );
 

@@ -147,7 +147,7 @@ export function ContactPageView() {
     <main className="relative min-h-screen overflow-hidden pt-nav-h">
       <section className="relative isolate min-h-[calc(100vh-var(--nav-h))] overflow-hidden">
         <Image
-          src="/hero/heroImage2.png"
+          src="/hero/heroImage2.webp"
           alt="Abirikky catering spread"
           fill
           priority
@@ -202,7 +202,7 @@ export function ContactPageView() {
       <section className="relative mx-auto grid w-full max-w-container gap-8 px-container-x pb-24 pt-8 lg:grid-cols-[0.85fr_1fr] lg:pb-32">
         <div className="relative min-h-[28rem] overflow-hidden rounded-lg border border-white/10 bg-white/[0.06] shadow-2xl">
           <Image
-            src="/section/sectionImage2.png"
+            src="/section/sectionImage2.webp"
             alt="Prepared Abirikky catering dish"
             fill
             sizes="(min-width: 1024px) 42vw, 100vw"

@@ -4,14 +4,12 @@ export type MenuCategory = string;
 
 export type MenuBadge = {
   label: MenuCategory;
-  icon?: string;
   slug?: string;
 };
 
 export type MenuCardItem = {
   id: string;
   name: string;
-  slug?: string;
   description?: string;
   availabilityStatus?: string;
   category: string;
@@ -22,19 +20,22 @@ export type MenuCardItem = {
 
 export const menuBadges: MenuBadge[] = [
   { label: "All" },
-  { label: "Rice", icon: "🍚" },
-  { label: "Swallow", icon: "🥣" },
-  { label: "Intercontinental", icon: "🍝" },
-  { label: "Soups", icon: "🍲" },
-  { label: "Protein", icon: "🍗" },
+  { label: "Rice" },
+  { label: "Swallow" },
+  { label: "Intercontinental" },
+  { label: "Soups" },
+  { label: "Protein" },
   { label: "Others" },
 ];
 
-const heroImages = [
-  "/hero/heroImage1.png",
-  "/hero/heroImage2.png",
-  "/hero/heroImage3.png",
-];
+const categoryImages: Record<string, string> = {
+  Rice: "/menu/jollof-rice.webp",
+  Swallow: "/section/sectionImage2.webp",
+  Intercontinental: "/hero/heroImage2.webp",
+  Soups: "/section/sectionImage2.webp",
+  Protein: "/hero/heroImage3.webp",
+  Others: "/hero/heroImage1.webp",
+};
 
 const categoryItems: Record<string, string[]> = {
   Rice: [
@@ -142,31 +143,12 @@ const categoryItems: Record<string, string[]> = {
 };
 
 export const menuItems: MenuCardItem[] = Object.entries(categoryItems).flatMap(
-  ([category, names], categoryIndex) =>
+  ([category, names]) =>
     names.map((name, itemIndex) => ({
       id: `${category.toLowerCase()}-${itemIndex + 1}`,
       name,
-      slug: slugify(name),
       category,
       categorySlug: slugify(category),
-      image: heroImages[(categoryIndex + itemIndex) % heroImages.length],
+      image: categoryImages[category] ?? "/hero/heroImage1.webp",
     }))
-);
-
-export const menuItemsByCategory: Record<MenuCategory, MenuCardItem[]> = {
-  All: menuItems,
-  Rice: menuItems.filter((item) => item.category === "Rice"),
-  Swallow: menuItems.filter((item) => item.category === "Swallow"),
-  Intercontinental: menuItems.filter((item) => item.category === "Intercontinental"),
-  Soups: menuItems.filter((item) => item.category === "Soups"),
-  Protein: menuItems.filter((item) => item.category === "Protein"),
-  Others: menuItems.filter((item) => item.category === "Others"),
-};
-
-export const menuItemsBySlug: Record<string, MenuCardItem> = menuItems.reduce(
-  (itemsBySlug, item) => {
-    itemsBySlug[slugify(item.name)] = item;
-    return itemsBySlug;
-  },
-  {} as Record<string, MenuCardItem>,
 );

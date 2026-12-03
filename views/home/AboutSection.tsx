@@ -127,7 +127,7 @@ export function AboutSection() {
                 />
                 <div className="food-image-hover-surface relative h-full w-full">
                   <Image
-                    src="/hero/heroImage3.png"
+                    src="/hero/heroImage3.webp"
                     alt="Prepared Nigerian dish"
                     fill
                     sizes="(min-width: 1024px) 832px, (min-width: 640px) 688px, 576px"

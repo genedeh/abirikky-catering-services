@@ -16,13 +16,13 @@ export type GalleryItem = {
 };
 
 const galleryImages = [
-  "/hero/heroImage1.png",
-  "/hero/heroImage2.png",
-  "/hero/heroImage3.png",
-  "/section/sectionImage2.png",
+  "/hero/heroImage1.webp",
+  "/hero/heroImage2.webp",
+  "/hero/heroImage3.webp",
+  "/section/sectionImage2.webp",
 ];
 
-export const galleryItems: GalleryItem[] = [
+const galleryItemDefinitions: Array<Omit<GalleryItem, "media">> = [
   { id: "wedding-spread", title: "Wedding spread", shape: "tall" },
   { id: "jollof-table", title: "Jollof table", shape: "wide" },
   { id: "chef-plating", title: "Chef plating", shape: "square" },
@@ -41,7 +41,9 @@ export const galleryItems: GalleryItem[] = [
   { id: "outdoor-catering", title: "Outdoor catering", shape: "tall" },
   { id: "premium-bowls", title: "Premium bowls", shape: "square" },
   { id: "party-packs", title: "Party packs", shape: "wide" },
-].map((item, index) => ({
+];
+
+export const galleryItems: GalleryItem[] = galleryItemDefinitions.map((item, index) => ({
   ...item,
   media: {
     id: item.id + "-image",

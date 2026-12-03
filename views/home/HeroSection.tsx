@@ -14,12 +14,12 @@ import {
 
 const floatingPlates = [
   {
-    src: "/hero/heroImage1.png",
+    src: "/hero/heroImage1.webp",
     className:
       "z-20 -left-4 top-[-1rem] h-[19rem] w-[26rem] md:left-[-2.25rem] md:top-[0.5rem] md:h-[22rem] md:w-[31rem] lg:-left-52 lg:top-[-9rem] lg:h-[34rem] lg:w-[45rem] xl:top-[-12rem] xl:h-[43rem] xl:w-[56rem]",
   },
   {
-    src: "/hero/heroImage2.png",
+    src: "/hero/heroImage2.webp",
     className:
       "z-10 bottom-[-2.5rem] right-[-6rem] h-[20rem] w-[29rem] md:bottom-[0.25rem] md:right-[-3.25rem] md:h-[24rem] md:w-[34rem] lg:bottom-[-9rem] lg:right-[3%] lg:h-[36rem] lg:w-[48rem] xl:h-[46rem] xl:w-[60rem]",
   },
@@ -226,7 +226,7 @@ export function HeroSection() {
 
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:gap-6 md:justify-start">
             <Link
-              href="/menu"
+              href="#menu"
               className="inline-flex h-btn-h-lg items-center justify-center gap-3 rounded-lg bg-gold-500 px-7 font-semibold text-white shadow-gold-sm transition-colors duration-200 hover:bg-gold-600"
             >
               <UtensilsCrossed aria-hidden="true" className="h-5 w-5" />
@@ -286,7 +286,7 @@ export function HeroSection() {
                       className="object-contain drop-shadow-2xl"
                       loading="eager"
                       fetchPriority={
-                        plate.src === "/hero/heroImage2.png" ? "high" : undefined
+                        plate.src === "/hero/heroImage2.webp" ? "high" : undefined
                       }
                     />
                   </div>

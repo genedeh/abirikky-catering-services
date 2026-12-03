@@ -8,7 +8,6 @@ import { galleryItems, type GalleryItem } from "@/constants/galleryData";
 import {
   menuBadges,
   menuItems,
-  menuItemsBySlug,
   type MenuBadge,
   type MenuCardItem,
 } from "@/constants/menuData";
@@ -26,14 +25,6 @@ export type Pagination = {
 export type PaginatedResponse<T> = {
   items: T[];
   pagination: Pagination;
-};
-
-export type MenuItemsParams = {
-  page: number;
-  limit: number;
-  category?: string;
-  search?: string;
-  status?: string;
 };
 
 export type GalleryItemsParams = {
@@ -70,36 +61,38 @@ function paginate<T>(items: T[], page: number, limit: number): PaginatedResponse
   };
 }
 
-export function getMenuItems(params: MenuItemsParams) {
-  const category = params.category ? slugify(params.category) : "";
-  const search = params.search?.trim().toLocaleLowerCase() ?? "";
-  const items = menuItems.filter((item) => {
-    const matchesCategory =
-      !category || category === "all" || item.categorySlug === category;
-    const matchesSearch =
-      !search ||
-      (item.name + " " + (item.description ?? "")).toLocaleLowerCase().includes(search);
-
-    return matchesCategory && matchesSearch;
-  });
-
-  return paginate(items, params.page, params.limit);
-}
-
 export function getMenuSectionItems(params: { limit: number; category: string }) {
   const category = slugify(params.category);
-  const items = menuItems.filter(
+  const filteredItems = menuItems.filter(
     (item) =>
       !category ||
       category === "all" ||
       item.categorySlug === category,
   );
 
-  return { items: items.slice(0, Math.max(0, params.limit)) };
-}
+  const limit = Math.max(0, params.limit);
 
-export function getMenuItem(slug: string): MenuCardItem | null {
-  return menuItemsBySlug[slug] ?? null;
+  if (category && category !== "all") {
+    return { items: filteredItems.slice(0, limit) };
+  }
+
+  const categoryGroups = Array.from(new Set(menuItems.map((item) => item.category)))
+    .map((itemCategory) => menuItems.filter((item) => item.category === itemCategory));
+  const featuredItems: MenuCardItem[] = [];
+
+  for (let itemIndex = 0; featuredItems.length < limit; itemIndex += 1) {
+    const round = categoryGroups
+      .map((items) => items[itemIndex])
+      .filter((item): item is MenuCardItem => Boolean(item));
+
+    if (round.length === 0) {
+      break;
+    }
+
+    featuredItems.push(...round.slice(0, limit - featuredItems.length));
+  }
+
+  return { items: featuredItems };
 }
 
 export function getMenuCategories(): MenuBadge[] {

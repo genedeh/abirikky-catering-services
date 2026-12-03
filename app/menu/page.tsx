@@ -1,10 +1,5 @@
-import { MenuPageView } from "@/views/menu/MenuPageView";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Menu | Abirikky",
-  description: "Browse the Abirikky catering menu.",
-};
-
-export default function MenuPage() {
-  return <MenuPageView />;
+export default function MenuPageRedirect() {
+  redirect("/#menu");
 }

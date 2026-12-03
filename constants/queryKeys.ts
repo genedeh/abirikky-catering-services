@@ -10,8 +10,6 @@ export const queryKeys = {
   },
   menu: {
     categories: ["menu", "categories"] as const,
-    detail: (slug: string) => ["menu", "detail", slug] as const,
-    list: (params: unknown) => ["menu", "list", params] as const,
     section: (params: unknown) => ["menu", "section", params] as const,
   },
 };

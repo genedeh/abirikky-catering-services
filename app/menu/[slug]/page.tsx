@@ -1,18 +1,5 @@
-import { MenuPageView } from "@/views/menu/MenuPageView";
+import { redirect } from "next/navigation";
 
-type MenuDetailPageProps = {
-  params: Promise<{
-    slug: string;
-  }>;
-};
-
-export const metadata = {
-  title: "Menu Detail | Abirikky",
-  description: "View an Abirikky catering menu item.",
-};
-
-export default async function MenuDetailPage({ params }: MenuDetailPageProps) {
-  const { slug } = await params;
-
-  return <MenuPageView initialSlug={slug} />;
+export default function MenuItemRedirect() {
+  redirect("/#menu");
 }

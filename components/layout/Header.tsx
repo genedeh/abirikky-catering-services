@@ -11,7 +11,7 @@ import { HeaderBasketButton } from "@/components/basket/HeaderBasketButton";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 
 const navigationItems = [
-  { label: "Menu", href: "/menu" },
+  { label: "Menu", href: "/#menu" },
   { label: "Gallery", href: "/gallery" },
   { label: "Blog", href: "/blog" },
 ];
@@ -23,14 +23,19 @@ export function Header() {
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const pathname = usePathname();
+  const resolvedNavigationItems = navigationItems.map((item) =>
+    item.label === "Menu"
+      ? { ...item, href: pathname === "/" ? "#menu" : "/#menu" }
+      : item,
+  );
 
   const isNavItemActive = (href: string) => {
     if (href === "/gallery") {
       return pathname === "/gallery";
     }
 
-    if (href === "/menu") {
-      return pathname === "/menu" || pathname.startsWith("/menu/");
+    if (href === "/#menu" || href === "#menu") {
+      return pathname === "/";
     }
 
     if (href === "/blog") {
@@ -124,7 +129,7 @@ export function Header() {
           aria-label="Mobile navigation"
           className="mt-12 flex flex-col gap-6 text-xl font-semibold"
         >
-          {navigationItems.map((item) => (
+          {resolvedNavigationItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -190,7 +195,7 @@ export function Header() {
           aria-label="Primary navigation"
           className="hidden items-center gap-8 text-base font-medium lg:flex"
         >
-          {navigationItems.map((item) => (
+          {resolvedNavigationItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}

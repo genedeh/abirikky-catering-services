@@ -1,9 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { blogPosts } from "@/constants/blogData";
-import { menuItems } from "@/constants/menuData";
-
-const staticRoutes = ["", "/menu", "/gallery", "/blog", "/contact"];
+const staticRoutes = ["", "/gallery", "/blog", "/contact"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
@@ -22,12 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: post.publishedAt || new Date(),
       changeFrequency: "weekly" as const,
       priority: 0.7,
-    })),
-    ...menuItems.map((item) => ({
-      url: siteUrl + "/menu/" + item.slug,
-      lastModified: new Date(),
-      changeFrequency: "weekly" as const,
-      priority: 0.6,
     })),
   ];
 }
