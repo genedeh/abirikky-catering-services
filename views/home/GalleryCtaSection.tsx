@@ -27,13 +27,19 @@ export function GalleryCtaSection() {
       className="relative w-full overflow-hidden bg-gold-500 px-container-x py-24 sm:py-28 lg:py-32"
     >
       <div className="pointer-events-none absolute left-4 top-0 hidden h-full overflow-hidden md:block lg:left-10">
-        <div className="animate-[galleryMarqueeDown_12s_linear_infinite] select-none font-display text-[9rem] font-bold leading-none text-white/10 [writing-mode:vertical-rl] lg:text-[12rem]">
-          Abirikky Abirikky
+        <div className="gallery-marquee-track gallery-marquee-track--down select-none font-display text-[9rem] font-bold leading-none text-white/10 lg:text-[12rem]">
+          <span className="block [writing-mode:vertical-rl]">Abirikky Abirikky</span>
+          <span aria-hidden="true" className="block [writing-mode:vertical-rl]">
+            Abirikky Abirikky
+          </span>
         </div>
       </div>
       <div className="pointer-events-none absolute right-4 top-0 hidden h-full overflow-hidden md:block lg:right-10">
-        <div className="animate-[galleryMarqueeUp_12s_linear_infinite] select-none font-display text-[9rem] font-bold leading-none text-white/10 [writing-mode:vertical-lr] lg:text-[12rem]">
-          Abirikky Abirikky
+        <div className="gallery-marquee-track gallery-marquee-track--up select-none font-display text-[9rem] font-bold leading-none text-white/10 lg:text-[12rem]">
+          <span className="block [writing-mode:vertical-lr]">Abirikky Abirikky</span>
+          <span aria-hidden="true" className="block [writing-mode:vertical-lr]">
+            Abirikky Abirikky
+          </span>
         </div>
       </div>
 

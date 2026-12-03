@@ -2,10 +2,14 @@
 
 import Image from "next/image";
 import { ArrowRight, CalendarDays, MessageCircle, Phone } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 
 import { contactServiceOptions } from "@/constants/serviceData";
-import { buildWhatsAppContactMessage } from "@/utils/whatsappOrder";
+import {
+  buildWhatsAppContactMessage,
+  normalizeWhatsAppPhone,
+  WHATSAPP_ORDER_PHONE,
+} from "@/utils/whatsappOrder";
 
 const serviceOptions = contactServiceOptions;
 
@@ -33,6 +37,9 @@ const quickCards = [
   },
 ];
 
+const contactPhoneHref = `tel:+${WHATSAPP_ORDER_PHONE}`;
+const contactWhatsAppHref = `https://wa.me/${normalizeWhatsAppPhone(WHATSAPP_ORDER_PHONE)}`;
+
 type ContactFormState = {
   email: string;
   eventDate: string;
@@ -55,29 +62,25 @@ const initialFormState: ContactFormState = {
   serviceInterest: serviceOptions[0],
 };
 
-export function ContactPageView() {
-  const [formState, setFormState] = useState<ContactFormState>(initialFormState);
+type ContactPageViewProps = {
+  requestedMessage?: string;
+  requestedService?: string;
+};
+
+export function ContactPageView({
+  requestedMessage,
+  requestedService,
+}: ContactPageViewProps) {
+  const [formState, setFormState] = useState<ContactFormState>(() => ({
+    ...initialFormState,
+    serviceInterest:
+      requestedService && serviceOptions.includes(requestedService)
+        ? requestedService
+        : initialFormState.serviceInterest,
+    message: requestedMessage ?? initialFormState.message,
+  }));
   const [errorMessage, setErrorMessage] = useState("");
   const [hasCopied, setHasCopied] = useState(false);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const requestedService = params.get("service");
-    const requestedMessage = params.get("message");
-
-    if (!requestedService && !requestedMessage) {
-      return;
-    }
-
-    setFormState((currentState) => ({
-      ...currentState,
-      serviceInterest:
-        requestedService && serviceOptions.includes(requestedService)
-          ? requestedService
-          : currentState.serviceInterest,
-      message: requestedMessage || currentState.message,
-    }));
-  }, []);
 
   const whatsappPayload = useMemo(() => {
     if (typeof window === "undefined") {
@@ -199,41 +202,71 @@ export function ContactPageView() {
         </div>
       </section>
 
-      <section className="relative mx-auto grid w-full max-w-container gap-8 px-container-x pb-24 pt-8 lg:grid-cols-[0.85fr_1fr] lg:pb-32">
-        <div className="relative min-h-[28rem] overflow-hidden rounded-lg border border-white/10 bg-white/[0.06] shadow-2xl">
+      <section className="relative mx-auto grid w-full max-w-container gap-8 px-container-x pb-24 pt-8 lg:grid-cols-[0.85fr_1fr] lg:gap-14 lg:pb-32">
+        <div className="relative isolate mx-auto aspect-[4/5] w-full max-w-xl lg:aspect-auto lg:min-h-[32rem]">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-[8%] top-[24%] h-[52%] w-[72%] rounded-md bg-gold-500/90 shadow-lg shadow-gold-500/10"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-[10%] top-[12%] h-3/4 w-3/4 rounded-full bg-gold-500/[0.14] blur-3xl"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[8%] right-[5%] h-1/2 w-1/2 rounded-full bg-green-500/[0.12] blur-3xl"
+          />
           <Image
-            src="/section/sectionImage2.webp"
-            alt="Prepared Abirikky catering dish"
+            src="/services/home-delivery.webp"
+            alt="Abirikky courier handing a meal to a customer at home"
             fill
             sizes="(min-width: 1024px) 42vw, 100vw"
-            className="object-cover"
+            className="relative z-raised object-contain drop-shadow-2xl"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/75 via-transparent to-transparent" />
         </div>
 
         <div className="flex flex-col justify-center">
-          <p className="text-sm font-bold uppercase tracking-wider text-green-500">
-            What happens next
+          <p className="text-lg font-semibold text-gold-500 sm:text-xl">
+            What happens next / <span className="text-green-500">Ìgbésẹ̀ tó kàn</span>
           </p>
           <h2 className="mt-3 font-display text-4xl font-bold leading-tight text-white sm:text-5xl">
             Your message arrives structured, so planning starts cleanly
           </h2>
-          <div className="mt-8 grid gap-4">
+          <div className="mt-8 grid">
             {quickCards.map(({ icon: Icon, label, value }) => (
               <div
                 key={label}
-                className="flex gap-4 rounded-lg border border-white/10 bg-white/[0.055] p-5"
+                className="flex gap-4 border-t border-white/[0.08] py-5"
               >
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500 text-white">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-gold-500 text-charcoal-900">
                   <Icon aria-hidden="true" className="h-5 w-5" />
                 </span>
-                <span>
+                <span className="min-w-0">
                   <span className="block text-xs font-black uppercase tracking-wider text-white/45">
                     {label}
                   </span>
-                  <span className="mt-1 block text-base font-bold text-white">
-                    {value}
-                  </span>
+                  {label === "Call or WhatsApp" ? (
+                    <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-bold">
+                      <a
+                        href={contactPhoneHref}
+                        className="text-white transition-colors hover:text-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300"
+                      >
+                        {value} · Call
+                      </a>
+                      <a
+                        href={contactWhatsAppHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-green-400 transition-colors hover:text-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-300"
+                      >
+                        WhatsApp
+                      </a>
+                    </span>
+                  ) : (
+                    <span className="mt-1 block text-base font-bold text-white">
+                      {value}
+                    </span>
+                  )}
                 </span>
               </div>
             ))}
