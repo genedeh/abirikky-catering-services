@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { CalendarClock, X } from "lucide-react";
 
+import { useAccessibleDialog } from "@/hooks/useAccessibleDialog";
+
 type OrderDateTimeModalProps = {
   isOpen: boolean;
   onCancel: () => void;
@@ -24,6 +26,10 @@ export function OrderDateTimeModal({
 }: OrderDateTimeModalProps) {
   const minimumDateTime = useMemo(() => getMinimumDateTime(), []);
   const [dateTime, setDateTime] = useState(minimumDateTime);
+  const dialogRef = useAccessibleDialog<HTMLDivElement>(isOpen, {
+    initialFocusSelector: 'input[type="datetime-local"]',
+    onEscape: onCancel,
+  });
 
   if (!isOpen) {
     return null;
@@ -31,10 +37,11 @@ export function OrderDateTimeModal({
 
   return (
     <motion.div
+      ref={dialogRef}
       className="fixed inset-0 z-[70000] flex items-center justify-center px-4"
       role="dialog"
       aria-modal="true"
-      aria-label="Choose preferred order date and time"
+      aria-labelledby="order-datetime-title"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -42,6 +49,8 @@ export function OrderDateTimeModal({
       <button
         type="button"
         aria-label="Cancel order date selection"
+        tabIndex={-1}
+        aria-hidden="true"
         onClick={onCancel}
         className="absolute inset-0 bg-charcoal-900/65 backdrop-blur-md"
       />
@@ -69,7 +78,7 @@ export function OrderDateTimeModal({
         <p className="mt-6 text-sm font-bold uppercase tracking-wider text-gold-500">
           Preferred delivery or pickup
         </p>
-        <h2 className="mt-2 font-display text-4xl font-bold leading-none text-white">
+        <h2 id="order-datetime-title" className="mt-2 font-display text-4xl font-bold leading-none text-white">
           Choose your date and time
         </h2>
         <p className="mt-4 text-sm font-medium leading-6 text-white/65">

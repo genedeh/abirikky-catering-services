@@ -1,0 +1,38 @@
+[
+  {
+    "label": "Rice",
+    "image": "/menu/jollof-rice.webp",
+    "imageAlt": "Abirikky rice dish prepared for a meal or event",
+    "items": ["Party Jollof Rice", "Coconut Rice", "Fried Rice", "Ofada Rice", "Native Rice", "Palm Oil Rice", "Basmati Jollof", "Seafood Rice", "Chicken Fried Rice", "Vegetable Rice", "Beef Jollof Rice", "Goat Meat Rice", "Asun Rice Bowl", "Prawn Fried Rice", "Abirikky Special Rice"]
+  },
+  {
+    "label": "Swallow",
+    "image": "/section/sectionImage2.webp",
+    "imageAlt": "Nigerian swallow served with soup",
+    "items": ["Pounded Yam", "Eba", "Amala", "Semo", "Wheat Swallow", "Fufu", "Oat Swallow", "Plantain Swallow", "Tuwo Shinkafa", "Starch", "Yellow Garri Eba", "White Amala", "Cassava Fufu", "Corn Meal Swallow", "Signature Swallow Platter"]
+  },
+  {
+    "label": "Intercontinental",
+    "image": "/hero/heroImage2.webp",
+    "imageAlt": "Abirikky intercontinental dish prepared for a meal",
+    "items": ["Creamy Pasta", "Chicken Alfredo", "Grilled Fish Fillet", "Spaghetti Bolognese", "Stir Fry Noodles", "Roasted Potatoes", "Garden Salad", "Chicken Shawarma", "Beef Burger", "Seafood Pasta", "Grilled Chicken Breast", "Mashed Potatoes", "Caesar Salad", "Prawn Linguine", "Continental Breakfast Plate"]
+  },
+  {
+    "label": "Soups",
+    "image": "/section/sectionImage2.webp",
+    "imageAlt": "Abirikky Nigerian soup prepared for a meal",
+    "items": ["Egusi Soup", "Efo Riro", "Afang Soup", "Edikang Ikong", "Ogbono Soup", "Bitterleaf Soup", "Okra Soup", "Oha Soup", "Banga Soup", "Nsala Soup", "Seafood Okra", "Gbegiri and Ewedu", "Vegetable Soup", "Uziza Soup", "Abirikky Native Soup"]
+  },
+  {
+    "label": "Protein",
+    "image": "/hero/heroImage3.webp",
+    "imageAlt": "Abirikky seasoned protein dish prepared for a meal",
+    "items": ["Peppered Chicken", "Grilled Turkey", "Asun", "Suya Beef", "Fried Fish", "Peppered Snail", "Goat Meat", "Barbecue Chicken", "Prawn Skewers", "Beef Kebabs", "Croaker Fish", "Chicken Wings", "Turkey Wings", "Spicy Gizzard", "Mixed Protein Platter"]
+  },
+  {
+    "label": "Others",
+    "image": "/hero/heroImage1.webp",
+    "imageAlt": "Abirikky small bites and extras prepared for sharing",
+    "items": ["Small Chops", "Moi Moi", "Akara Bites", "Plantain Cubes", "Yam Fries", "Peppered Ponmo", "Coleslaw", "Puff Puff", "Spring Rolls", "Samosa", "Dodo Gizzard", "Chapman Cup", "Fruit Platter", "Zobo Drink", "Catering Snack Box"]
+  }
+]

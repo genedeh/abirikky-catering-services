@@ -1,5 +1,4 @@
 import {
-  blogCategories,
   blogPosts,
   blogPostsBySlug,
   type BlogPost,
@@ -36,9 +35,7 @@ export type GalleryItemsParams = {
 export type BlogPostsParams = {
   page: number;
   limit: number;
-  category?: string;
   search?: string;
-  status?: string;
 };
 
 function paginate<T>(items: T[], page: number, limit: number): PaginatedResponse<T> {
@@ -107,11 +104,8 @@ export function getGalleryItems(params: GalleryItemsParams) {
 }
 
 export function getBlogPosts(params: BlogPostsParams) {
-  const category = params.category ? slugify(params.category) : "";
   const search = params.search?.trim().toLocaleLowerCase() ?? "";
   const posts = blogPosts.filter((post) => {
-    const matchesCategory =
-      !category || category === "all" || post.categorySlug === category;
     const matchesSearch = !search
       ? true
       : [
@@ -124,7 +118,7 @@ export function getBlogPosts(params: BlogPostsParams) {
           .toLocaleLowerCase()
           .includes(search);
 
-    return matchesCategory && matchesSearch;
+    return matchesSearch;
   });
 
   return paginate(posts, params.page, params.limit);
@@ -141,63 +135,11 @@ export function getBlogPost(slug: string): {
   }
 
   const relatedPosts = blogPosts
-    .filter((candidate) => candidate.slug !== slug && candidate.category === post.category)
+    .filter(
+      (candidate) =>
+        candidate.slug !== slug && candidate.category === post.category,
+    )
     .slice(0, 3);
 
   return { post, relatedPosts };
-}
-
-export function getBlogCategories() {
-  return blogCategories.map((name) => ({
-    name,
-    slug: name === "All" ? "all" : slugify(name),
-  }));
-}
-
-const BLOG_VIEW_COUNTS_KEY = "blog_view_counts";
-
-export function trackBlogView(postSlug: string) {
-  const counts = readStoredRecord(BLOG_VIEW_COUNTS_KEY);
-  const localViews = (counts[postSlug] ?? 0) + 1;
-  counts[postSlug] = localViews;
-  writeStoredRecord(BLOG_VIEW_COUNTS_KEY, counts);
-
-  return {
-    totalViews: (blogPostsBySlug[postSlug]?.viewsTotal ?? 0) + localViews,
-  };
-}
-
-function readStoredRecord(key: string): Record<string, number> {
-  if (typeof window === "undefined") {
-    return {};
-  }
-
-  try {
-    const stored = window.localStorage.getItem(key);
-    const parsed = stored ? (JSON.parse(stored) as unknown) : null;
-
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return {};
-    }
-
-    return Object.fromEntries(
-      Object.entries(parsed).filter(
-        ([, value]) => typeof value === "number" && Number.isFinite(value),
-      ),
-    ) as Record<string, number>;
-  } catch {
-    return {};
-  }
-}
-
-function writeStoredRecord(key: string, value: Record<string, number>) {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Browser storage can be unavailable in private or quota-limited contexts.
-  }
 }

@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 
 import { blogPosts } from "@/constants/blogData";
+import { menuItems } from "@/constants/menuData";
+import { getSiteUrl } from "@/utils/siteUrl";
+
 const staticRoutes = ["", "/gallery", "/blog", "/contact"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -21,14 +24,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
+    ...menuItems.map((item) => ({
+      url: `${siteUrl}/menu/${item.slug}`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
   ];
-}
-
-function getSiteUrl() {
-  return (
-    process.env.SITE_URL ||
-    (process.env.VERCEL_URL
-      ? "https://" + process.env.VERCEL_URL
-      : "http://localhost:3000")
-  ).replace(/\/$/, "");
 }

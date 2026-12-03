@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { HeaderBasketButton } from "@/components/basket/HeaderBasketButton";
@@ -22,6 +22,9 @@ export function Header() {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const closeMenuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const menuToggleRef = useRef<HTMLButtonElement | null>(null);
   const pathname = usePathname();
   const resolvedNavigationItems = navigationItems.map((item) =>
     item.label === "Menu"
@@ -84,9 +87,53 @@ export function Header() {
     };
   }, [isDrawerOpen]);
 
+  useEffect(() => {
+    if (!isDrawerOpen) {
+      return;
+    }
+
+    const drawerElement = drawerRef.current;
+    const menuToggle = menuToggleRef.current;
+    closeMenuButtonRef.current?.focus();
+
+    const handleDrawerKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsDrawerOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !drawerElement) {
+        return;
+      }
+
+      const focusableElements = Array.from(
+        drawerElement.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement?.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleDrawerKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleDrawerKeyDown);
+      menuToggle?.focus();
+    };
+  }, [isDrawerOpen]);
+
   const drawer = (
     <div
       aria-hidden={!isDrawerOpen}
+      inert={!isDrawerOpen}
       className={`fixed inset-0 z-[10001] transition-opacity duration-300 ease-out-exp lg:hidden ${
         isDrawerOpen
           ? "pointer-events-auto opacity-100"
@@ -101,6 +148,11 @@ export function Header() {
       />
 
       <aside
+        id="mobile-navigation"
+        ref={drawerRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
         className={`absolute right-0 top-0 flex h-full w-[min(21rem,86vw)] flex-col bg-charcoal-900/95 px-6 py-6 shadow-2xl backdrop-blur-xl transition-transform duration-300 ease-out-exp ${
           isDrawerOpen ? "translate-x-0" : "translate-x-full"
         }`}
@@ -116,6 +168,7 @@ export function Header() {
           />
 
           <button
+            ref={closeMenuButtonRef}
             type="button"
             aria-label="Close navigation menu"
             onClick={() => setIsDrawerOpen(false)}
@@ -232,8 +285,11 @@ export function Header() {
           />
 
           <button
+            ref={menuToggleRef}
             type="button"
             aria-label="Open navigation menu"
+            aria-controls="mobile-navigation"
+            aria-expanded={isDrawerOpen}
             onClick={() => setIsDrawerOpen(true)}
             className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-sm transition-colors duration-300 motion-reduce:transition-none ${
               isOnGoldSection

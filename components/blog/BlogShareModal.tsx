@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Copy, X } from "lucide-react";
 
@@ -26,6 +26,7 @@ export function BlogShareModal({
 }: BlogShareModalProps) {
   const [shareUrl, setShareUrl] = useState("");
   const [hasCopied, setHasCopied] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (isOpen && typeof window !== "undefined") {
@@ -41,15 +42,45 @@ export function BlogShareModal({
       return;
     }
 
+    const previouslyFocused = document.activeElement;
+    const dialog = dialogRef.current;
+    const focusableSelector =
+      'button:not([disabled]):not([tabindex="-1"]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    window.requestAnimationFrame(() => {
+      dialog?.querySelector<HTMLElement>("[data-dialog-close]")?.focus();
+    });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
+        return;
+      }
+
+      if (event.key === "Tab" && dialog) {
+        const focusableElements = Array.from(
+          dialog.querySelectorAll<HTMLElement>(focusableSelector),
+        ).filter((element) => !element.hasAttribute("disabled"));
+        const firstElement = focusableElements[0];
+        const lastElement = focusableElements[focusableElements.length - 1];
+
+        if (event.shiftKey && document.activeElement === firstElement) {
+          event.preventDefault();
+          lastElement?.focus();
+        } else if (!event.shiftKey && document.activeElement === lastElement) {
+          event.preventDefault();
+          firstElement?.focus();
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
 
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) {
+        previouslyFocused.focus();
+      }
+    };
   }, [isOpen, onClose]);
 
   const shareOptions = useMemo<ShareOption[]>(() => {
@@ -96,10 +127,11 @@ export function BlogShareModal({
     <AnimatePresence>
       {isOpen ? (
         <motion.div
+          ref={dialogRef}
           className="fixed inset-0 z-[52000] flex items-center justify-center px-4 py-8"
           role="dialog"
           aria-modal="true"
-          aria-label="Share blog post"
+          aria-labelledby="share-blog-title"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -107,12 +139,13 @@ export function BlogShareModal({
           <button
             type="button"
             aria-label="Close share modal"
+            tabIndex={-1}
             onClick={onClose}
             className="absolute inset-0 bg-charcoal-900/65 backdrop-blur-md"
           />
 
           <motion.div
-            className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-charcoal-900/95 p-6 shadow-2xl"
+            className="relative w-full max-w-md overflow-hidden rounded-3xl bg-charcoal-900/95 p-6 shadow-2xl"
             initial={{ y: 24, scale: 0.96, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
             exit={{ y: 24, scale: 0.96, opacity: 0 }}
@@ -126,7 +159,7 @@ export function BlogShareModal({
                 <p className="text-xs font-black uppercase tracking-wider text-gold-500">
                   Share story
                 </p>
-                <h2 className="mt-2 font-display text-4xl font-bold leading-none text-white">
+                <h2 id="share-blog-title" className="mt-2 font-display text-4xl font-bold leading-none text-white">
                   Send this blog
                 </h2>
                 <p className="mt-3 line-clamp-2 text-sm font-medium leading-6 text-white/65">
@@ -135,10 +168,11 @@ export function BlogShareModal({
               </div>
 
               <button
+                data-dialog-close
                 type="button"
                 aria-label="Close share modal"
                 onClick={onClose}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 text-white transition-colors duration-200 hover:border-gold-500 hover:text-gold-500"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-white transition-colors duration-200 hover:bg-gold-500 hover:text-charcoal-900"
               >
                 <X aria-hidden="true" className="h-5 w-5" />
               </button>
@@ -151,7 +185,7 @@ export function BlogShareModal({
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.045] p-4 transition-colors duration-200 hover:border-green-500/60 hover:bg-white/[0.075]"
+                  className="group flex items-center gap-4 rounded-2xl bg-white/[0.045] p-4 transition-colors duration-200 hover:bg-white/[0.09]"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-charcoal-900 transition-colors duration-200 group-hover:bg-green-500 group-hover:text-white">
                     <Icon />
@@ -170,7 +204,7 @@ export function BlogShareModal({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="flex items-center gap-4 rounded-2xl border border-gold-500/45 bg-gold-500/10 p-4 text-left transition-colors duration-200 hover:border-green-500 hover:bg-green-500/10"
+                className="flex items-center gap-4 rounded-2xl bg-gold-500/10 p-4 text-left transition-colors duration-200 hover:bg-green-500/10"
               >
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-500 text-white">
                   {hasCopied ? (

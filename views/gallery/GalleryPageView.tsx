@@ -21,9 +21,15 @@ const shapeClasses: Record<GalleryItem["shape"], string> = {
   medium: "aspect-[5/4]",
 };
 
-export function GalleryPageView() {
+export function GalleryPageView({
+  initialItems,
+}: {
+  initialItems: GalleryItem[];
+}) {
   const [page, setPage] = useState(1);
-  const [loadedItems, setLoadedItems] = useState<GalleryItem[]>([]);
+  const [loadedItems, setLoadedItems] = useState<GalleryItem[]>(
+    initialItems.slice(0, ITEMS_PER_PAGE),
+  );
   const loadMoreRef = useRef<HTMLDivElement>(null);
   const galleryQuery = useGalleryItemsQuery({
     page,
@@ -86,7 +92,7 @@ export function GalleryPageView() {
   }, [galleryQuery.isError, galleryQuery.isFetching, hasMoreItems]);
 
   return (
-    <main className="relative min-h-screen overflow-hidden pb-24 pt-nav-h">
+    <main id="main-content" className="relative min-h-screen overflow-hidden pb-24 pt-nav-h">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -left-48 top-64 h-96 w-96 rounded-full bg-gold-500/[0.08] blur-[110px]"

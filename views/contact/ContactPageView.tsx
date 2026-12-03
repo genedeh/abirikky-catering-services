@@ -1,10 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowRight, CalendarDays, MessageCircle, Phone } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
+  MapPin,
+  MessageCircle,
+  Phone,
+} from "lucide-react";
 import { FormEvent, useMemo, useState } from "react";
 
 import { contactServiceOptions } from "@/constants/serviceData";
+import {
+  BUSINESS_ADDRESS_LABEL,
+  GOOGLE_BUSINESS_PROFILE_URL,
+} from "@/constants/businessInfo";
 import {
   buildWhatsAppContactMessage,
   normalizeWhatsAppPhone,
@@ -147,7 +158,7 @@ export function ContactPageView({
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden pt-nav-h">
+    <main id="main-content" className="relative min-h-screen overflow-hidden pt-nav-h">
       <section className="relative isolate min-h-[calc(100vh-var(--nav-h))] overflow-hidden">
         <Image
           src="/hero/heroImage2.webp"
@@ -271,6 +282,29 @@ export function ContactPageView({
               </div>
             ))}
           </div>
+          <a
+            href={GOOGLE_BUSINESS_PROFILE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-5 flex items-start gap-4 border-t border-white/[0.08] py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300"
+            aria-label={`Open Abirikky's Google Business Profile. Address: ${BUSINESS_ADDRESS_LABEL}`}
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-md bg-gold-500 text-charcoal-900">
+              <MapPin aria-hidden="true" className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-xs font-black uppercase tracking-wider text-white/45">
+                Find us in Ikorodu
+              </span>
+              <span className="mt-1 block text-sm font-semibold leading-6 text-white">
+                {BUSINESS_ADDRESS_LABEL}
+              </span>
+              <span className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-gold-400 transition-colors group-hover:text-gold-300">
+                View Google Business Profile
+                <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+              </span>
+            </span>
+          </a>
         </div>
       </section>
     </main>
@@ -365,7 +399,7 @@ function ContactForm({
       </label>
 
       {errorMessage ? (
-        <p className="mt-4 rounded-md border border-state-error/35 bg-state-error/10 px-4 py-3 text-sm font-bold text-red-100">
+        <p role="alert" className="mt-4 rounded-md border border-state-error/35 bg-state-error/10 px-4 py-3 text-sm font-bold text-red-100">
           {errorMessage}
         </p>
       ) : null}

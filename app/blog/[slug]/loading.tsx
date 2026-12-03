@@ -1,98 +1,31 @@
 export default function BlogDetailLoading() {
   return (
-    <main className="min-h-screen pt-nav-h">
+    <main id="main-content" className="relative min-h-screen pt-nav-h">
       <article className="mx-auto w-full max-w-container px-container-x py-12 sm:py-16 lg:py-20">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-          <div className="min-w-0">
-            <div className="h-4 w-28 overflow-hidden rounded-full bg-white/10">
-              <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-            </div>
+        <div className="mb-7 h-5 w-28 animate-pulse rounded-full bg-white/10" />
 
-            <div className="mt-7 h-6 w-24 overflow-hidden rounded-sm bg-green-500/25">
-              <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-green-200/20 to-transparent bg-[length:200%_100%]" />
-            </div>
-
-            <div className="mt-5 aspect-[16/9] overflow-hidden rounded-lg bg-white/10 shadow-2xl">
-              <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-            </div>
-
-            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="w-full min-w-0">
-                <div className="h-12 w-full max-w-3xl overflow-hidden rounded-xl bg-white/10 sm:h-16">
-                  <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-                </div>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {Array.from({ length: 3 }, (_, index) => (
-                    <div
-                      key={index}
-                      className="h-3 w-28 overflow-hidden rounded-full bg-white/10"
-                    >
-                      <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex shrink-0 gap-3">
-                {Array.from({ length: 3 }, (_, index) => (
-                  <div
-                    key={index}
-                    className="h-8 w-12 overflow-hidden rounded-md bg-white/10"
-                  >
-                    <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 h-9 w-24 overflow-hidden rounded-sm border border-white/10 bg-white/5">
-              <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-            </div>
-
-            <div className="mt-10 max-w-3xl space-y-5">
-              {Array.from({ length: 8 }, (_, index) => (
-                <div
-                  key={index}
-                  className={`h-4 overflow-hidden rounded-full bg-white/10 ${
-                    index % 3 === 0 ? "w-11/12" : index % 3 === 1 ? "w-full" : "w-4/5"
-                  }`}
-                >
-                  <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-                </div>
-              ))}
-            </div>
+        <div className="grid animate-pulse gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(21rem,0.86fr)] lg:items-center">
+          <div className="space-y-5">
+            <div className="h-4 w-44 rounded-full bg-gold-500/20" />
+            <div className="h-20 max-w-2xl rounded-lg bg-white/10" />
+            <div className="h-24 max-w-xl rounded-lg bg-white/[0.06]" />
           </div>
+          <div className="relative aspect-[4/3]">
+            <div className="absolute bottom-[2%] right-0 top-[14%] w-[80%] rounded-sm bg-gold-500/35" />
+            <div className="absolute bottom-[8%] left-0 right-[8%] top-0 rounded-md bg-white/10" />
+          </div>
+        </div>
 
-          <aside>
-            <div className="mb-4 flex items-center justify-between">
-              <div className="h-8 w-40 overflow-hidden rounded-lg bg-white/10">
-                <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-              </div>
-              <div className="h-3 w-12 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-              </div>
-            </div>
-
-            <div className="scrollbar-none -mx-container-x flex gap-4 overflow-x-auto px-container-x pb-2 lg:mx-0 lg:block lg:space-y-5 lg:overflow-visible lg:px-0 lg:pb-0">
-              {Array.from({ length: 3 }, (_, index) => (
-                <div
-                  key={index}
-                  className="w-[18rem] shrink-0 overflow-hidden rounded-lg border border-white/10 bg-white/[0.065] lg:w-full"
-                >
-                  <div className="aspect-[16/10] bg-white/10">
-                    <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-                  </div>
-                  <div className="space-y-3 p-4">
-                    <div className="h-4 w-20 overflow-hidden rounded-sm bg-green-500/20">
-                      <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-green-200/20 to-transparent bg-[length:200%_100%]" />
-                    </div>
-                    <div className="h-8 w-full overflow-hidden rounded-lg bg-white/10">
-                      <div className="h-full animate-shimmer bg-gradient-to-r from-transparent via-white/20 to-transparent bg-[length:200%_100%]" />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+        <div className="mt-14 grid gap-12 lg:grid-cols-[minmax(0,1fr)_21rem]">
+          <div className="animate-pulse space-y-5">
+            <div className="h-5 max-w-3xl rounded-full bg-white/10" />
+            <div className="h-5 max-w-2xl rounded-full bg-white/10" />
+            <div className="h-32 max-w-3xl rounded-lg bg-white/[0.06]" />
+          </div>
+          <aside className="hidden animate-pulse self-start lg:sticky lg:top-24 lg:block">
+            <div className="h-8 w-48 rounded-lg bg-white/10" />
+            <div className="mt-6 aspect-[16/10] rounded-md bg-white/10" />
+            <div className="mt-4 h-6 rounded-lg bg-white/10" />
           </aside>
         </div>
       </article>

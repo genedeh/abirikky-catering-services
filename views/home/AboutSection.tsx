@@ -44,6 +44,12 @@ export function AboutSection() {
       return;
     }
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(shape, { opacity: 1, xPercent: 0 });
+      gsap.set(image, { opacity: 1, scale: 1 });
+      return;
+    }
+
     const context = gsap.context(() => {
       const timeline = gsap.timeline({
         scrollTrigger: {

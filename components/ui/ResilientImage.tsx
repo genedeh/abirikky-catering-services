@@ -74,7 +74,7 @@ export function ResilientImage({
 
       {status !== "loaded" ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-white/10">
-          <div className="absolute inset-0 animate-shimmer bg-gradient-to-r from-transparent via-white/18 to-transparent bg-[length:200%_100%]" />
+          <div className="absolute inset-0 animate-pulse bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.14)_0%,transparent_72%)]" />
           <div className="relative z-raised flex h-16 w-16 items-center justify-center rounded-full border border-gold-500/40 bg-charcoal-900/45 text-gold-300">
             <ImageIcon aria-hidden="true" className={iconClassName} />
           </div>

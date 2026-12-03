@@ -1,0 +1,20 @@
+[
+  { "id": "wedding-spread", "title": "Wedding spread", "shape": "tall", "image": "/hero/heroImage1.webp", "alt": "Grilled chicken and golden fries served with dipping sauces" },
+  { "id": "jollof-table", "title": "Jollof table", "shape": "wide", "image": "/hero/heroImage2.webp", "alt": "A plate of pasta with sausage, vegetables, and sweetcorn" },
+  { "id": "chef-plating", "title": "Chef plating", "shape": "square", "image": "/hero/heroImage3.webp", "alt": "Golden grilled chicken pieces arranged on a white plate" },
+  { "id": "event-service", "title": "Event service", "shape": "large", "image": "/section/sectionImage2.webp", "alt": "Nigerian vegetable soup served beside a ball of swallow" },
+  { "id": "cocktail-bites", "title": "Cocktail bites", "shape": "medium", "image": "/hero/heroImage1.webp", "alt": "Grilled chicken and golden fries served with dipping sauces" },
+  { "id": "corporate-lunch", "title": "Corporate lunch", "shape": "square", "image": "/hero/heroImage2.webp", "alt": "A plate of pasta with sausage, vegetables, and sweetcorn" },
+  { "id": "buffet-line", "title": "Buffet line", "shape": "wide", "image": "/hero/heroImage3.webp", "alt": "Golden grilled chicken pieces arranged on a white plate" },
+  { "id": "rice-selection", "title": "Rice selection", "shape": "medium", "image": "/section/sectionImage2.webp", "alt": "Nigerian vegetable soup served beside a ball of swallow" },
+  { "id": "soup-bowls", "title": "Soup bowls", "shape": "tall", "image": "/hero/heroImage1.webp", "alt": "Grilled chicken and golden fries served with dipping sauces" },
+  { "id": "small-chops", "title": "Small chops", "shape": "square", "image": "/hero/heroImage2.webp", "alt": "A plate of pasta with sausage, vegetables, and sweetcorn" },
+  { "id": "home-delivery", "title": "Home delivery", "shape": "medium", "image": "/hero/heroImage3.webp", "alt": "Golden grilled chicken pieces arranged on a white plate" },
+  { "id": "celebration-table", "title": "Celebration table", "shape": "large", "image": "/section/sectionImage2.webp", "alt": "Nigerian vegetable soup served beside a ball of swallow" },
+  { "id": "intercontinental", "title": "Intercontinental plates", "shape": "wide", "image": "/hero/heroImage1.webp", "alt": "Grilled chicken and golden fries served with dipping sauces" },
+  { "id": "dessert-corner", "title": "Dessert corner", "shape": "square", "image": "/hero/heroImage2.webp", "alt": "A plate of pasta with sausage, vegetables, and sweetcorn" },
+  { "id": "family-service", "title": "Family service", "shape": "medium", "image": "/hero/heroImage3.webp", "alt": "Golden grilled chicken pieces arranged on a white plate" },
+  { "id": "outdoor-catering", "title": "Outdoor catering", "shape": "tall", "image": "/section/sectionImage2.webp", "alt": "Nigerian vegetable soup served beside a ball of swallow" },
+  { "id": "premium-bowls", "title": "Premium bowls", "shape": "square", "image": "/hero/heroImage1.webp", "alt": "Grilled chicken and golden fries served with dipping sauces" },
+  { "id": "party-packs", "title": "Party packs", "shape": "wide", "image": "/hero/heroImage2.webp", "alt": "A plate of pasta with sausage, vegetables, and sweetcorn" }
+]

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 import { blogPosts, blogPostsBySlug } from "@/constants/blogData";
+import { getBlogPost } from "@/services/localContentService";
+import { getSiteUrl, serializeJsonLd } from "@/utils/siteUrl";
 import { BlogDetailView } from "@/views/blog/BlogDetailView";
 
 type BlogDetailPageProps = {
@@ -21,12 +24,12 @@ export async function generateMetadata({
 
   if (!post) {
     return {
-      title: "Blog Not Found | Abirikky Blog",
+      title: "Story not found",
       description: "This Abirikky blog post is not available right now.",
     };
   }
 
-  const title = post.title + " | Abirikky Blog";
+  const title = post.title;
   const description =
     post.excerpt || "Read the latest catering story from Abirikky.";
   const canonicalUrl = "/blog/" + post.slug;
@@ -59,6 +62,44 @@ export async function generateMetadata({
 
 export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
   const { slug } = await params;
+  const { post, relatedPosts } = getBlogPost(slug);
 
-  return <BlogDetailView slug={slug} />;
+  if (!post) {
+    notFound();
+  }
+
+  const siteUrl = getSiteUrl();
+  const pageUrl = `${siteUrl}/blog/${post.slug}`;
+  const blogPostingSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    image: [`${siteUrl}${post.image}`],
+    datePublished: post.publishedAt,
+    dateModified: post.publishedAt,
+    author: {
+      "@type": post.author.startsWith("Chef ") ? "Person" : "Organization",
+      name: post.author,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "Abirikky Catering",
+      logo: {
+        "@type": "ImageObject",
+        url: `${siteUrl}/logoMark.png`,
+      },
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(blogPostingSchema) }}
+      />
+      <BlogDetailView post={post} relatedPosts={relatedPosts} />
+    </>
+  );
 }

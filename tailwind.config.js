@@ -31,8 +31,6 @@
 //  │ Light section bg     │ surface.warm (#FFF8F0)   │ charcoal-700        │
 //  │ Page default bg      │ surface.page (#FFFFFF)   │ charcoal-700        │
 //  ├──────────────────────┼──────────────────────────┼─────────────────────┤
-//  │ Food card overlay    │ bg-card-overlay gradient │ white               │
-//  ├──────────────────────┼──────────────────────────┼─────────────────────┤
 //  │ Nav links (dark bg)  │ —                        │ cream-500 (#EDD9A3) │
 //  │ Body copy            │ —                        │ charcoal-700        │
 //  │ Muted / captions     │ —                        │ charcoal-500        │
@@ -287,8 +285,6 @@ module.exports = {
         "cta-gold-soft": "linear-gradient(135deg, #EDD9A3 0%, #C8951C 100%)",
         // Accent / tag backgrounds
         "accent-green": "linear-gradient(135deg, #4EC44E 0%, #3DB53A 100%)",
-        // Food card image overlay — use on menu item cards
-        "card-overlay": "linear-gradient(to top, rgba(28,26,26,0.72) 0%, rgba(28,26,26,0.18) 60%, transparent 100%)",
         // Section tints
         "parchment": "linear-gradient(45deg, #FFF8F0 25%, #FFFDFB 50%, #FFF3DC 75%, #FFFDFB 100%)",
         "brand-radial": "radial-gradient(ellipse at center, #EDD9A3 0%, #C8951C 60%, #84590C 100%)",
@@ -333,10 +329,6 @@ module.exports = {
       },
 
       keyframes: {
-        shimmer: {
-          "0%": { backgroundPosition: "-200% center" },
-          "100%": { backgroundPosition: "200% center" },
-        },
         float: {
           "0%, 100%": { transform: "translateY(0)" },
           "50%": { transform: "translateY(-8px)" },
@@ -357,7 +349,6 @@ module.exports = {
       },
 
       animation: {
-        "shimmer": "shimmer 2.5s linear infinite",
         "float": "float 4s ease-in-out infinite",
         "fade-scale-in": "fadeScaleIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards",
         "slide-up": "slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards",

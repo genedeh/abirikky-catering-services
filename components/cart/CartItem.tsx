@@ -6,6 +6,7 @@ import { Minus, Plus, Trash2 } from "lucide-react";
 import type { MenuCardItem } from "@/constants/menuData";
 import type { BasketItem as BasketStateItem } from "@/redux/basket/basketSlice";
 import { useBasket } from "@/hooks/useBasket";
+import { slugify } from "@/utils/slugify";
 
 type CartItemProps = {
   item: BasketStateItem;
@@ -14,9 +15,12 @@ type CartItemProps = {
 function toMenuCardItem(item: BasketStateItem): MenuCardItem {
   return {
     id: item.id,
+    slug: slugify(item.name),
     name: item.name,
     category: item.category,
+    categorySlug: slugify(item.category),
     image: item.image,
+    imageAlt: item.name,
   };
 }
 

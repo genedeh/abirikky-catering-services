@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { CheckCircle2, Copy, RotateCcw } from "lucide-react";
 
+import { useAccessibleDialog } from "@/hooks/useAccessibleDialog";
 import type { PendingWhatsAppOrder } from "@/utils/whatsappOrder";
 
 type OrderStatusModalProps = {
@@ -22,19 +23,22 @@ export function OrderStatusModal({
   onRetry,
   onSent,
 }: OrderStatusModalProps) {
+  const dialogRef = useAccessibleDialog<HTMLDivElement>(isOpen && Boolean(order));
+
   return (
     <AnimatePresence>
       {isOpen && order ? (
         <motion.div
+          ref={dialogRef}
           className="fixed inset-0 z-[70000] flex items-center justify-center px-4"
           role="dialog"
           aria-modal="true"
-          aria-label="WhatsApp order status"
+          aria-labelledby="whatsapp-order-status-title"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
         >
-          <div className="absolute inset-0 bg-charcoal-900/65 backdrop-blur-md" />
+          <div aria-hidden="true" className="absolute inset-0 bg-charcoal-900/65 backdrop-blur-md" />
 
           <motion.div
             className="relative w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-charcoal-900 p-6 shadow-2xl sm:p-7"
@@ -46,7 +50,7 @@ export function OrderStatusModal({
             <p className="text-sm font-bold uppercase tracking-wider text-gold-500">
               WhatsApp order
             </p>
-            <h2 className="mt-2 font-display text-4xl font-bold leading-none text-white">
+            <h2 id="whatsapp-order-status-title" className="mt-2 font-display text-4xl font-bold leading-none text-white">
               Did you successfully send your order on WhatsApp?
             </h2>
             <p className="mt-4 text-sm font-medium leading-6 text-white/65">

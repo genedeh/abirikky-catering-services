@@ -172,7 +172,7 @@ function renderBlock(
     return (
       <blockquote
         key={`quote-${index}`}
-        className="border-l-4 border-gold-500 bg-white/[0.055] px-5 py-4 font-display text-2xl font-bold leading-snug text-white"
+        className="rounded-md bg-gold-500/[0.12] px-5 py-4 font-display text-2xl font-bold leading-snug text-white"
       >
         {renderInlineMarkdown(block.slice(2))}
       </blockquote>

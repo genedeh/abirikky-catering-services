@@ -218,7 +218,13 @@ export function HeroSection() {
             The <span className="text-gold-500">Nigerian Foods</span>
           </h1>
 
-          <p className="mx-auto mt-7 max-w-[35rem] text-base font-medium leading-7 text-white/70 sm:text-lg md:mx-0">
+          <p className="mx-auto mt-5 flex w-fit flex-wrap items-center justify-center gap-x-2 text-sm font-bold tracking-wide text-green-400 md:mx-0 md:justify-start sm:text-base">
+            <span>Food with passion</span>
+            <span aria-hidden="true" className="text-gold-500">/</span>
+            <span lang="yo" className="text-gold-300">Oúnjẹ tí a fi ìtara ṣe</span>
+          </p>
+
+          <p className="mx-auto mt-5 max-w-[35rem] text-base font-medium leading-7 text-white/70 sm:text-lg md:mx-0">
             We serve the best Nigerian foods. Cooked with selected ingredients
             by a professional chef with an authentic taste. We hope you enjoy
             our meals!
