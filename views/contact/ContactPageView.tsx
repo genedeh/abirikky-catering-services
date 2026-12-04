@@ -6,12 +6,12 @@ import {
   ArrowUpRight,
   CalendarDays,
   MapPin,
-  MessageCircle,
   Phone,
 } from "lucide-react";
 import { FormEvent, useMemo, useState } from "react";
 
 import { contactServiceOptions } from "@/constants/serviceData";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import {
   BUSINESS_ADDRESS_LABEL,
   GOOGLE_BUSINESS_PROFILE_URL,
@@ -42,7 +42,7 @@ const quickCards = [
     value: "Events, office meals, family orders",
   },
   {
-    icon: MessageCircle,
+    icon: WhatsAppIcon,
     label: "Response",
     value: "We confirm availability on WhatsApp",
   },

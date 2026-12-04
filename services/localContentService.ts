@@ -134,12 +134,11 @@ export function getBlogPost(slug: string): {
     return { post: null, relatedPosts: [] };
   }
 
-  const relatedPosts = blogPosts
-    .filter(
-      (candidate) =>
-        candidate.slug !== slug && candidate.category === post.category,
-    )
-    .slice(0, 3);
+  const otherPosts = blogPosts.filter((candidate) => candidate.slug !== slug);
+  const relatedPosts = [
+    ...otherPosts.filter((candidate) => candidate.category === post.category),
+    ...otherPosts.filter((candidate) => candidate.category !== post.category),
+  ].slice(0, 3);
 
   return { post, relatedPosts };
 }

@@ -87,7 +87,7 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
       name: "Abirikky Catering",
       logo: {
         "@type": "ImageObject",
-        url: `${siteUrl}/logoMark.png`,
+        url: `${siteUrl}/logoMark.webp`,
       },
     },
     mainEntityOfPage: { "@type": "WebPage", "@id": pageUrl },

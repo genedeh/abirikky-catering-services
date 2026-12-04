@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MessageCircle } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { menuItems, menuItemsBySlug } from "@/constants/menuData";
 import { getSiteUrl, serializeJsonLd } from "@/utils/siteUrl";
 import {
@@ -115,7 +116,7 @@ export default async function MenuItemPage({ params }: MenuItemPageProps) {
             aria-hidden="true"
             className="absolute bottom-[2%] right-0 top-[14%] w-[80%] bg-gold-500/90"
           />
-          <div className="absolute bottom-[8%] left-0 right-[8%] top-0 flex items-center justify-center overflow-hidden bg-transparent">
+          <div className="absolute bottom-[8%] left-0 right-[8%] top-0 z-10 flex items-center justify-center overflow-visible bg-transparent">
             <Image
               src={item.image}
               alt={item.imageAlt}
@@ -153,7 +154,7 @@ export default async function MenuItemPage({ params }: MenuItemPageProps) {
             rel="noopener noreferrer"
             className="mt-8 inline-flex min-h-14 items-center justify-center gap-3 rounded-md bg-gold-500 px-7 py-4 text-sm font-black text-charcoal-900 transition-colors hover:bg-gold-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-300"
           >
-            <MessageCircle aria-hidden="true" className="h-5 w-5" />
+            <WhatsAppIcon className="h-5 w-5" />
             Ask about this dish
           </a>
         </div>

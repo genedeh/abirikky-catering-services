@@ -159,7 +159,7 @@ export function Header() {
       >
         <div className="flex items-center justify-between gap-4">
           <Image
-            src="/logoFull.png"
+            src="/logoFull.webp"
             alt="Abirikky"
             width={180}
             height={64}
@@ -212,11 +212,11 @@ export function Header() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-[10000] transition-all duration-500 ease-out motion-reduce:transition-none ${
+      className={`fixed inset-x-0 top-0 z-[10000] border-b border-transparent transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-out motion-reduce:transition-none ${
         isOnGoldSection
-          ? "border-b border-charcoal-900/15 bg-gold-500/45 shadow-sm backdrop-blur-md"
+          ? "bg-gold-500/45 shadow-sm backdrop-blur-md"
           : hasScrolled
-          ? "border-b border-white/10 bg-charcoal-900/35 shadow-sm backdrop-blur-md"
+          ? "bg-charcoal-900/35 shadow-sm backdrop-blur-md"
           : "bg-transparent"
       }`}
     >
@@ -235,7 +235,7 @@ export function Header() {
             }`}
           />
           <Image
-            src="/logoFull.png"
+            src="/logoFull.webp"
             alt="Abirikky"
             width={180}
             height={64}

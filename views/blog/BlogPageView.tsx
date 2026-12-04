@@ -174,7 +174,7 @@ function FeaturedBlogStory({ post }: { post: BlogPost }) {
           aria-hidden="true"
           className="absolute bottom-[2%] right-0 top-[14%] w-[80%] rounded-sm bg-gold-500/90 transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1"
         />
-        <div className="absolute bottom-[8%] left-0 right-[8%] top-0 overflow-hidden rounded-md bg-transparent">
+        <div className="absolute bottom-[8%] left-0 right-[8%] top-0 z-10 rounded-md bg-transparent">
           <ResilientImage
             src={post.image}
             alt={post.imageAlt ?? post.title}
@@ -223,7 +223,7 @@ function BlogCard({ post }: { post: BlogPost }) {
           aria-hidden="true"
           className="absolute bottom-[2%] right-0 top-[14%] w-[80%] rounded-sm bg-gold-500/85 transition-transform duration-500 group-hover:translate-x-1 group-hover:translate-y-1"
         />
-        <div className="absolute bottom-[8%] left-0 right-[8%] top-0 overflow-hidden rounded-md bg-transparent">
+        <div className="absolute bottom-[8%] left-0 right-[8%] top-0 z-10 rounded-md bg-transparent">
           <ResilientImage
             src={post.image}
             alt={post.imageAlt ?? post.title}

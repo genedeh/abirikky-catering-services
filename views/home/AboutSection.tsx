@@ -7,22 +7,22 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const floatingAccents = [
   {
-    src: "/bgIcons/bgIcon1.png",
+    src: "/bgIcons/bgIcon1.webp",
     className:
       "left-[5%] top-[12%] h-16 w-24 -rotate-12 md:left-[9%] lg:left-[4%]",
   },
   {
-    src: "/bgIcons/bgIcon2.png",
+    src: "/bgIcons/bgIcon2.webp",
     className:
       "right-[10%] top-[18%] h-14 w-20 rotate-12 md:right-[14%] xl:right-[18%]",
   },
   {
-    src: "/bgIcons/bgIcon1.png",
+    src: "/bgIcons/bgIcon1.webp",
     className:
       "bottom-[14%] left-[45%] h-14 w-24 rotate-45 md:left-[48%] xl:left-[52%]",
   },
   {
-    src: "/bgIcons/bgIcon2.png",
+    src: "/bgIcons/bgIcon2.webp",
     className:
       "bottom-[23%] right-[7%] h-12 w-16 -rotate-12 md:right-[10%] xl:right-[12%]",
   },

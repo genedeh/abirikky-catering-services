@@ -77,7 +77,7 @@ export function BlogDetailView({ post, relatedPosts }: BlogDetailViewProps) {
               aria-hidden="true"
               className="absolute bottom-[2%] right-0 top-[14%] w-[80%] rounded-sm bg-gold-500/90"
             />
-              <div className="absolute bottom-[8%] left-0 right-[8%] top-0 overflow-hidden rounded-md bg-transparent">
+              <div className="absolute bottom-[8%] left-0 right-[8%] top-0 z-10 rounded-md bg-transparent">
               <ResilientImage
                 src={post.image}
                 alt={post.imageAlt ?? post.title}
@@ -153,7 +153,7 @@ function RelatedStoryCard({ post }: { post: BlogPost }) {
           aria-hidden="true"
           className="absolute bottom-0 right-0 top-[16%] w-[82%] rounded-sm bg-gold-500/80 transition-transform duration-500 group-hover:translate-x-0.5 group-hover:translate-y-0.5"
         />
-        <div className="absolute bottom-[10%] left-0 right-[10%] top-0 overflow-hidden rounded-sm bg-transparent">
+        <div className="absolute bottom-[10%] left-0 right-[10%] top-0 z-10 rounded-sm bg-transparent">
           <ResilientImage
             src={post.image}
             alt={post.imageAlt ?? post.title}

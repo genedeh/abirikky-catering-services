@@ -2,19 +2,19 @@ import Image from "next/image";
 
 const floatingAccents = [
   {
-    src: "/bgIcons/bgIcon1.png",
+    src: "/bgIcons/bgIcon1.webp",
     className: "left-[8%] top-[18%] h-14 w-24 -rotate-12 md:left-[12%]",
   },
   {
-    src: "/bgIcons/bgIcon2.png",
+    src: "/bgIcons/bgIcon2.webp",
     className: "right-[10%] top-[16%] h-12 w-20 rotate-12 md:right-[16%]",
   },
   {
-    src: "/bgIcons/bgIcon2.png",
+    src: "/bgIcons/bgIcon2.webp",
     className: "bottom-[17%] left-[18%] h-12 w-20 rotate-45 md:left-[24%]",
   },
   {
-    src: "/bgIcons/bgIcon1.png",
+    src: "/bgIcons/bgIcon1.webp",
     className: "bottom-[13%] right-[12%] h-14 w-24 -rotate-45 md:right-[20%]",
   },
 ];

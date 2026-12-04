@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, MessageCircle } from "lucide-react";
+import Image from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   useMemo,
   useRef,
@@ -12,6 +13,7 @@ import {
 
 import { BasketQuantityControl } from "@/components/basket/BasketQuantityControl";
 import { ResilientImage } from "@/components/ui/ResilientImage";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { EmptyStateCard } from "@/components/ui/EmptyStateCard";
 import { ErrorStateCard } from "@/components/ui/ErrorStateCard";
 import { type MenuCardItem } from "@/constants/menuData";
@@ -167,15 +169,32 @@ export function MenuSection() {
   return (
     <section
       id="menu"
-      className="relative isolate w-full scroll-mt-24 overflow-hidden bg-charcoal-900 py-20 sm:py-24 lg:py-28"
+      className="relative isolate w-full snap-start scroll-mt-24 overflow-hidden bg-charcoal-900 py-20 sm:py-24 lg:py-28"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <span className="absolute -left-24 top-20 h-80 w-80 rounded-full bg-gold-500/[0.08] blur-[100px]" />
         <span className="absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-green-500/[0.06] blur-[110px]" />
-        <span className="absolute left-5 top-5 select-none font-display text-[7rem] font-bold leading-none text-gold-300/[0.04] [writing-mode:vertical-rl] sm:left-12 sm:text-[9rem]">
+        <span className="absolute left-1/2 top-[42%] h-[30rem] w-[30rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(200,149,28,0.09)_0%,rgba(200,149,28,0.035)_43%,transparent_72%)] blur-2xl" />
+        <Image
+          src="/bgIcons/bgIcon2.webp"
+          alt=""
+          aria-hidden="true"
+          width={1024}
+          height={1024}
+          className="absolute left-[7%] top-[38%] h-32 w-32 -rotate-12 object-contain opacity-[0.07] sm:h-44 sm:w-44"
+        />
+        <Image
+          src="/bgIcons/bgIcon1.webp"
+          alt=""
+          aria-hidden="true"
+          width={1024}
+          height={1024}
+          className="absolute bottom-[12%] right-[6%] h-24 w-24 rotate-[28deg] object-contain opacity-[0.06] sm:h-36 sm:w-36"
+        />
+        <span className="absolute left-5 top-5 select-none font-display text-[7rem] font-bold leading-none text-gold-300/[0.05] [writing-mode:vertical-rl] sm:left-12 sm:text-[9rem]">
           owambe
         </span>
-        <span className="absolute bottom-5 right-4 select-none font-display text-[7rem] font-bold leading-none text-gold-300/[0.04] [writing-mode:vertical-rl] sm:right-12 sm:text-[9rem]">
+        <span className="absolute bottom-5 right-4 select-none font-display text-[7rem] font-bold leading-none text-gold-300/[0.05] [writing-mode:vertical-rl] sm:right-12 sm:text-[9rem]">
           o dun
         </span>
       </div>
@@ -367,7 +386,7 @@ function HomeMenuSlide({
             rel="noopener noreferrer"
             className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-green-500 px-4 py-3 text-sm font-extrabold text-white transition-colors duration-200 hover:bg-green-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-green-300"
           >
-            <MessageCircle aria-hidden="true" className="h-4 w-4" />
+            <WhatsAppIcon className="h-4 w-4" />
             Order on WhatsApp
           </a>
           <BasketQuantityControl

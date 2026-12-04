@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { MessageCircle, UtensilsCrossed } from "lucide-react";
+import { UtensilsCrossed } from "lucide-react";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import {
   normalizeWhatsAppPhone,
   WHATSAPP_ORDER_PHONE,
@@ -27,27 +28,27 @@ const floatingPlates = [
 
 const floatingAccents = [
   {
-    src: "/bgIcons/bgIcon1.png",
+    src: "/bgIcons/bgIcon1.webp",
     className:
       "left-[8%] top-[18%] h-18 w-24 rotate-12 sm:left-[10%] lg:left-[6%]",
   },
   {
-    src: "/bgIcons/bgIcon2.png",
+    src: "/bgIcons/bgIcon2.webp",
     className:
       "right-[48%] top-[18%] h-16 w-28 -rotate-12 md:right-[43%] xl:right-[46%]",
   },
   {
-    src: "/bgIcons/bgIcon1.png",
+    src: "/bgIcons/bgIcon1.webp",
     className:
       "left-[14%] bottom-[23%] h-20 w-24 rotate-45 md:left-[24%] xl:left-[19%]",
   },
   {
-    src: "/bgIcons/bgIcon2.png",
+    src: "/bgIcons/bgIcon2.webp",
     className:
       "right-[9%] top-[12%] h-16 w-16 rotate-12 md:right-[7%] xl:right-[11%]",
   },
   {
-    src: "/bgIcons/bgIcon1.png",
+    src: "/bgIcons/bgIcon1.webp",
     className:
       "right-[38%] bottom-[10%] h-16 w-28 rotate-12 md:right-[32%] xl:right-[36%]",
   },
@@ -245,7 +246,7 @@ export function HeroSection() {
               rel="noreferrer"
               className="inline-flex h-btn-h-lg items-center justify-center gap-3 bg-transparent px-2 font-semibold text-green-500 transition-colors duration-200 hover:text-green-400"
             >
-              <MessageCircle aria-hidden="true" className="h-9 w-9" />
+              <WhatsAppIcon className="h-9 w-9" />
               Chat on WhatsApp
             </a>
           </div>

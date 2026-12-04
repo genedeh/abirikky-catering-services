@@ -252,7 +252,7 @@ function GalleryCard({
           </h2>
         </div>
         <Image
-          src="/logoMark.png"
+          src="/logoMark.webp"
           alt=""
           aria-hidden="true"
           width={32}

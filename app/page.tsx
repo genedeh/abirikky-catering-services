@@ -32,7 +32,7 @@ const businessSchema = {
   },
   description:
     "Nigerian catering for weddings, corporate events, celebrations, and home delivery.",
-  logo: `${siteUrl}/logoFull.png`,
+  logo: `${siteUrl}/logoFull.webp`,
   image: `${siteUrl}/hero/heroImage1.webp`,
   servesCuisine: ["Nigerian", "Intercontinental"],
   menu: `${siteUrl}/#menu`,

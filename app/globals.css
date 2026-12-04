@@ -15,11 +15,25 @@ body {
 
 html {
   scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
+}
+
+#menu {
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+}
+
+h1.font-display,
+h2.font-display,
+h3.font-display {
+  line-height: 1.22;
+  text-wrap: balance;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+    scroll-snap-type: none;
   }
 }
 
