@@ -99,7 +99,7 @@ export function ServicesSection() {
           {homeServices.map((service, index) => {
             const copy = (
               <div data-service-copy className="service-reveal-copy min-w-0 py-3 lg:py-8">
-                <h3 className="mt-2 font-display text-xl font-bold leading-tight text-white sm:text-2xl lg:text-[clamp(2.5rem,4.4vw,4.5rem)]">
+                <h3 className="mt-2 font-display text-balance text-xl font-bold leading-[1.3] text-white sm:text-2xl lg:text-[clamp(2.25rem,3.8vw,3.75rem)] lg:leading-[1.3]">
                   {service.title}
                 </h3>
                 <p className="mt-3 max-w-xl text-xs font-medium leading-6 text-white/70 sm:text-sm sm:leading-7 lg:mt-5 lg:text-base lg:leading-7">
