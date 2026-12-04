@@ -4,7 +4,7 @@
 // ABIRIKKY — Brand Token Reference
 // ─────────────────────────────────────────────────────────────────────────────
 //
-//  LOGO COLORS (extracted from logoFull.png)
+//  LOGO COLORS (extracted from logoFull.webp)
 //  ┌─────────────────────────────────────────────────────────────────────────┐
 //  │  Logo gold (wordmark & cloche) → ~#F5C518  ≈  gold-300 / gold-400      │
 //  │  Brand gold (CTA, UI primary)  →  #C8951C  =  gold-500  ★              │

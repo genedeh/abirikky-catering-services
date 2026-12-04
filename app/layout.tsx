@@ -46,10 +46,10 @@ export const metadata: Metadata = {
       "Nigerian catering for weddings, corporate events, celebrations, and home delivery.",
     images: [
       {
-        url: "/section/sectionImage2.webp",
-        width: 1200,
-        height: 800,
-        alt: "Nigerian vegetable soup and swallow prepared by Abirikky Catering",
+        url: "/logoFull.webp",
+        width: 1536,
+        height: 1024,
+        alt: "Abirikky Catering logo",
       },
     ],
   },
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
     title: "Abirikky Catering | Nigerian Food for Every Gathering",
     description:
       "Nigerian catering for weddings, corporate events, celebrations, and home delivery.",
-    images: ["/section/sectionImage2.webp"],
+    images: ["/logoFull.webp"],
   },
   robots: {
     index: true,
